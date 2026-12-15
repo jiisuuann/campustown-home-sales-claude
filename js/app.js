@@ -736,6 +736,8 @@
   function renderOfficial() {
     if (!OFFICIAL) OFFICIAL = computeOfficial();
     renderOfficialQ1(OFFICIAL); renderOfficialQ2(OFFICIAL); renderOfficialQ3(OFFICIAL);
+    if (!MARKET) MARKET = computeMarket();
+    renderOfficialQ4(MARKET); renderOfficialQ5(MARKET); renderOfficialQ6(MARKET);
   }
 
   function renderOfficialQ1({ q1, q1Top }) {
@@ -830,6 +832,184 @@
     const tipHtml = d => `<b>${esc(d.c.label)}</b><br>All rows: rank ${d.rankAll}, mean ${fmtC(d.meanAll)}<br>Valid prices: rank ${d.rankValid}, mean ${fmtC(d.meanValid)}<br>${d.change ? (d.change > 0 ? "Up " : "Down ") + Math.abs(d.change) : "No change"}`;
     attachTip(g.append("rect").attr("class", "hit").attr("x", 0).attr("width", side).attr("y", d => y(posAll.get(d)) - rowH / 2).attr("height", rowH), tipHtml);
     attachTip(g.append("rect").attr("class", "hit").attr("x", x2).attr("width", side + 6).attr("y", d => y(posVal.get(d)) - rowH / 2).attr("height", rowH), tipHtml);
+  }
+
+  // ---------- Official graded questions Q4–Q6 (campus area = university) ----------
+  // Same pattern as Q1–Q3: computed once from the full dataset, never filtered, no minimum group size,
+  // competition ranking on unrounded values, ties reported.
+  // Short chart labels for the 11 universities (tables and tooltips use the full names).
+  const UNI_SHORT = { "Purdue University": "Purdue", "The Pennsylvania State University": "Penn State", "The University of Iowa": "Iowa",
+    "The University of North Carolina at Chapel Hill": "UNC Chapel Hill", "University of California, Davis": "UC Davis",
+    "University of Florida": "Florida", "University of Georgia": "Georgia", "University of Illinois Urbana-Champaign": "Illinois",
+    "University of Michigan": "Michigan", "University of Virginia": "Virginia", "University of Wisconsin-Madison": "Wisconsin" };
+  const shortUni = u => UNI_SHORT[u.name] || u.name;
+  const fmtPctS = v => v == null ? "no result" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + "%";
+  const rankAsc = (items, key, rankKey) => items.forEach(d => { d[rankKey] = 1 + items.filter(o => o[key] < d[key]).length; });
+  const byUni = rows => d3.group(rows, r => r.uni);
+  let MARKET = null;
+  function computeMarket() {
+    // Q4: valid prices, sale year 2024 vs 2025.
+    const y24 = byUni(VALID.filter(r => r.year === 2024)), y25 = byUni(VALID.filter(r => r.year === 2025));
+    const q4 = UNIS.map(u => {
+      const a = (y24.get(u.id) || []).map(r => r.price), b = (y25.get(u.id) || []).map(r => r.price);
+      const m24 = median(a), m25 = median(b);
+      return { u, n24: a.length, n25: b.length, m24, m25, pct: a.length && b.length ? (m25 - m24) / m24 * 100 : null };
+    });
+    const q4ok = q4.filter(d => d.pct != null);
+    rankBy(q4ok, "pct", "rank");
+    q4.sort((a, b) => (a.pct == null) - (b.pct == null) || (a.rank - b.rank) || shortUni(a.u).localeCompare(shortUni(b.u)));
+
+    // Q5: days on market on valid-price rows that have BOTH dates (dom is null otherwise, never 0).
+    const domRows = VALID.filter(r => r.dom != null), domBy = byUni(domRows);
+    const q5 = UNIS.map(u => {
+      const rs = domBy.get(u.id) || [], s = rs.map(r => r.dom).sort((a, b) => a - b);
+      const q1 = d3.quantileSorted(s, 0.25), q3 = d3.quantileSorted(s, 0.75), iqr = q3 - q1;
+      const lo = s.find(v => v >= q1 - 1.5 * iqr), hi = [...s].reverse().find(v => v <= q3 + 1.5 * iqr);
+      const missing = VALID.filter(r => r.uni === u.id && r.dom == null).length;
+      return { u, n: s.length, missing, sorted: s, q1, median: median(s), q3, mean: mean(s), min: s[0], max: s[s.length - 1], lo, hi,
+        outliers: s.filter(v => v < lo || v > hi) };
+    });
+    rankAsc(q5, "median", "rank"); // rank 1 = fastest (lowest median)
+    q5.sort((a, b) => a.rank - b.rank || shortUni(a.u).localeCompare(shortUni(b.u)));
+
+    // Q6 (official assignment formula): burden % = SUM(tax_annual_amount) / SUM(sale_price) * 100 per campus area,
+    // with BOTH sums over the same qualifying sales: valid price, tax present, tax > 0 and tax < 10% of the sale price.
+    const taxQualifies = r => r.tax != null && r.tax > 0 && r.tax < 0.10 * r.price;
+    const taxBy = byUni(VALID.filter(taxQualifies));
+    const q6 = UNIS.map(u => {
+      const rs = taxBy.get(u.id) || [], all = VALID.filter(r => r.uni === u.id);
+      const taxSum = d3.sum(rs, r => r.tax), priceSum = d3.sum(rs, r => r.price);
+      return { u, n: rs.length, taxSum, priceSum, burden: priceSum ? taxSum / priceSum * 100 : null,
+        missing: all.filter(r => r.tax == null).length, nonPositive: all.filter(r => r.tax != null && r.tax <= 0).length,
+        tooHigh: all.filter(r => r.tax != null && r.tax > 0 && r.tax >= 0.10 * r.price).length };
+    });
+    rankBy(q6, "burden", "rank"); // rank 1 = highest burden
+    q6.sort((a, b) => a.rank - b.rank || shortUni(a.u).localeCompare(shortUni(b.u)));
+
+    // Unrounded results for comparison with scripts/validate_official_q4_q6.py.
+    Object.assign(window.officialResults, {
+      q4: q4.map(d => ({ university: d.u.name, n_2024: d.n24, n_2025: d.n25, median_2024: d.m24, median_2025: d.m25, pct_change: d.pct, rank: d.rank ?? null })),
+      q5: q5.map(d => ({ university: d.u.name, n: d.n, q1: d.q1, median: d.median, q3: d.q3, mean: d.mean, max: d.max, rank: d.rank })),
+      q6: q6.map(d => ({ university: d.u.name, n: d.n, tax_sum: d.taxSum, price_sum: d.priceSum, burden_pct: d.burden, missing_tax: d.missing, nonpositive_tax: d.nonPositive, tax_ge_10pct: d.tooHigh, rank: d.rank }))
+    });
+    return { q4, q5, q6, domRows };
+  }
+
+  function renderOfficialQ4({ q4 }) {
+    const ok = q4.filter(d => d.pct != null), top = ok.filter(d => d.rank === 1), declines = ok.filter(d => d.pct < 0), none = q4.filter(d => d.pct == null);
+    const t = top[0];
+    answer("q4", `${esc(andList(top.map(d => shortUni(d.u))))} · ${fmtPctS(t.pct)}`,
+      `${top.length > 1 ? "Tied for the largest increase" : "Largest increase"}: the <b>${esc(andList(top.map(d => d.u.name)))}</b> area, where the median valid-price sale rose from ${fmtC(t.m24)} in 2024 (${fmtN(t.n24)} sales) to ${fmtC(t.m25)} in 2025 (${fmtN(t.n25)} sales).` +
+      (declines.length ? ` <b>${declines.length} campus area${declines.length === 1 ? "" : "s"} declined:</b> ${declines.sort((a, b) => a.pct - b.pct).map(d => `${esc(d.u.name)} (${fmtPctS(d.pct)}, ${fmtC(d.m24)} → ${fmtC(d.m25)})`).join("; ")}.` : " No campus area declined.") +
+      (none.length ? ` No result for ${esc(andList(none.map(d => d.u.name)))}: no valid-price sales in one of the years.` : ""));
+    const full = y => RANGE.min <= `${y}-01-01` && RANGE.max >= `${y}-12-31`;
+    $("q4-note").textContent = `Sales in the data closed ${RANGE.min} to ${RANGE.max}, so 2024 is ${full(2024) ? "a complete" : "a partial"} year and 2025 is ${full(2025) ? "a complete" : "a partial"} year. A campus area with no valid-price sales in either year is listed as "no result", not estimated. The change compares the medians of whichever homes sold each year; it is not adjusted for inflation or for differences in the homes sold.`;
+    legend("q4-legend", [{ name: "Increase", v: "--series-1" }, { name: "Largest increase", v: "--accent-ink" }, { name: "Decline", v: "--series-2" }]);
+    divergingBar($("q4-chart"), q4.map(d => ({ label: shortUni(d.u), value: d.pct, hl: d.rank === 1,
+      tip: `<b>${esc(d.u.name)}</b><br>2024: ${d.n24 ? fmtC(d.m24) : "—"} (${fmtN(d.n24)} sales)<br>2025: ${d.n25 ? fmtC(d.m25) : "—"} (${fmtN(d.n25)} sales)<br>Change ${fmtPctS(d.pct)}` })),
+      "Diverging bar chart: percentage change in median sale price from 2024 to 2025 for each campus area, centred at 0%");
+    table("q4-table", "Median sale price by campus area, 2024 vs 2025 (valid prices, largest increase first)",
+      [{ h: "Rank" }, { h: "Campus area" }, { h: "Median 2024", r: 1 }, { h: "n 2024", r: 1 }, { h: "Median 2025", r: 1 }, { h: "n 2025", r: 1 }, { h: "Change", r: 1 }],
+      q4.map(d => ({ hl: d.rank === 1, cells: [d.rank ?? "–", esc(d.u.name), d.n24 ? fmtC(d.m24) : "—", fmtN(d.n24), d.n25 ? fmtC(d.m25) : "—", fmtN(d.n25), fmtPctS(d.pct)] })));
+  }
+
+  // Diverging horizontal bars around 0%. items: {label, value (null = no result), hl, tip}
+  function divergingBar(el, items, aria) {
+    const W = widthOf(el), rowH = 26, top = 4, labelW = Math.min(118, W * 0.3), pad = 56;
+    const H = top + items.length * rowH + 24;
+    const vals = items.filter(d => d.value != null).map(d => d.value);
+    const x = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))]).nice().range([labelW + pad, W - pad]);
+    const svg = newSvg(el, W, H, aria);
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${top + items.length * rowH})`)
+      .call(d3.axisBottom(x).ticks(Math.max(3, Math.floor((W - labelW - 2 * pad) / 70))).tickFormat(v => (v > 0 ? "+" : "") + v + "%").tickSizeOuter(0))
+      .call(g => g.selectAll(".tick line").clone().attr("class", "gridline").attr("y2", -items.length * rowH));
+    svg.append("line").attr("class", "zero-line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", top).attr("y2", top + items.length * rowH);
+    const g = svg.selectAll("g.row").data(items).join("g").attr("transform", (d, i) => `translate(0,${top + i * rowH})`);
+    g.append("text").attr("class", d => "cat-label" + (d.hl ? " hl" : "")).attr("x", labelW - 6).attr("y", rowH / 2).attr("dy", "0.35em").attr("text-anchor", "end").text(d => d.label);
+    const ok = g.filter(d => d.value != null);
+    ok.append("rect").attr("class", d => "bar" + (d.value < 0 ? " neg" : "") + (d.hl ? " top" : ""))
+      .attr("x", d => Math.min(x(0), x(d.value))).attr("width", d => Math.max(1, Math.abs(x(d.value) - x(0)))).attr("y", rowH * 0.2).attr("height", rowH * 0.6).attr("rx", 3);
+    ok.append("text").attr("class", d => "bar-label" + (d.hl ? " cat-label hl" : "")).attr("y", rowH / 2).attr("dy", "0.35em")
+      .attr("x", d => d.value < 0 ? x(d.value) - 5 : x(d.value) + 5).attr("text-anchor", d => d.value < 0 ? "end" : "start").text(d => fmtPctS(d.value));
+    g.filter(d => d.value == null).append("text").attr("class", "bar-label").attr("x", x(0) + 5).attr("y", rowH / 2).attr("dy", "0.35em").text("no result");
+    attachTip(g.append("rect").attr("class", "hit").attr("width", W).attr("height", rowH), d => d.tip);
+  }
+
+  function renderOfficialQ5({ q5, domRows }) {
+    const fast = q5.filter(d => d.rank === 1), maxMed = d3.max(q5, d => d.median), slow = q5.filter(d => d.median === maxMed);
+    const names = a => esc(andList(a.map(d => d.u.name)));
+    answer("q5", `Fastest ${fast[0].median} days · Slowest ${slow[0].median} days`,
+      `<b>Fastest:</b> ${fast.length > 1 ? `a ${fast.length}-way tie between ` : "the "}${names(fast)}${fast.length > 1 ? "" : " area"}, with a median of <b>${fast[0].median} days</b> on market. ` +
+      `<b>Slowest:</b> ${slow.length > 1 ? `a tie between ${names(slow)}` : `the ${names(slow)} area`}, with a median of <b>${slow[0].median} days</b> (${fmtN(slow[0].n)} sales; middle half ${slow[0].q1}–${slow[0].q3} days).` +
+      ` Based on ${fmtN(domRows.length)} valid-price sales that have both a list date and a contract date.`);
+    legend("q5-legend", [{ name: "Fastest median", v: "--series-1" }, { name: "Slowest median", v: "--series-2" }, { name: "Box = middle half · line = median · whiskers = 1.5 × IQR · dots = outliers", v: "--border" }]);
+    // Axis limit: 115% of the longest whisker, rounded up to a tick; the note counts outliers beyond this same limit.
+    const xMax = d3.scaleLinear().domain([0, d3.max(q5, d => d.hi) * 1.15]).nice().domain()[1];
+    boxPlot($("q5-chart"), q5.map(d => ({ ...d, label: shortUni(d.u), cls: d.rank === 1 ? "hl-fast" : d.median === maxMed ? "hl-slow" : "",
+      tip: `<b>${esc(d.u.name)}</b><br>Median ${d.median} days · mean ${d.mean.toFixed(1)}<br>Middle half ${d.q1}–${d.q3} days<br>Whiskers ${d.lo}–${d.hi} · max ${d.max}<br>${fmtN(d.n)} sales · ${fmtN(d.outliers.length)} outliers` })), xMax);
+    const beyond = d3.sum(q5, d => d.outliers.filter(v => v > xMax).length);
+    $("q5-note").textContent = `Quartiles use linear interpolation. Whiskers reach the furthest sale within 1.5 × IQR of the box; other sales are outliers. The axis stops at ${Math.round(xMax)} days, so ${fmtN(beyond)} outliers beyond it (up to ${fmtN(d3.max(q5, d => d.max))} days) are not drawn; the table lists each area's maximum. "No dates" = valid-price sales missing a list or contract date, left out rather than counted as 0.`;
+    table("q5-table", "Days on market by campus area (fastest median first)",
+      [{ h: "Rank" }, { h: "Campus area" }, { h: "Sales", r: 1 }, { h: "No dates", r: 1 }, { h: "Q1", r: 1 }, { h: "Median", r: 1 }, { h: "Q3", r: 1 }, { h: "Mean", r: 1 }, { h: "Max", r: 1 }],
+      q5.map(d => ({ hl: d.rank === 1 || d.median === maxMed, cells: [d.rank, esc(d.u.name), fmtN(d.n), fmtN(d.missing), d.q1, d.median, d.q3, d.mean.toFixed(1), fmtN(d.max)] })));
+  }
+
+  // Horizontal box plot. items: {label, q1, median, q3, lo, hi, outliers, cls, tip}
+  function boxPlot(el, items, xMax) {
+    const W = widthOf(el), rowH = 30, top = 4, labelW = Math.min(118, W * 0.3), right = 12;
+    const H = top + items.length * rowH + 36;
+    const x = d3.scaleLinear().domain([0, xMax]).nice().range([labelW, W - right]);
+    const svg = newSvg(el, W, H, "Box plot: days on market for each campus area, fastest median first");
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${top + items.length * rowH})`)
+      .call(d3.axisBottom(x).ticks(Math.max(3, Math.floor((W - labelW) / 70))).tickSizeOuter(0))
+      .call(g => g.selectAll(".tick line").clone().attr("class", "gridline").attr("y2", -items.length * rowH));
+    svg.append("text").attr("class", "ref-label").attr("x", W - right).attr("y", H - 4).attr("text-anchor", "end").text("Days on market");
+    const g = svg.selectAll("g.row").data(items).join("g").attr("transform", (d, i) => `translate(0,${top + i * rowH})`);
+    const mid = rowH / 2, bh = rowH * 0.56;
+    g.append("text").attr("class", d => "cat-label" + (d.cls ? " hl" : "")).attr("x", labelW - 8).attr("y", mid).attr("dy", "0.35em").attr("text-anchor", "end").text(d => d.label);
+    g.selectAll("circle.outlier").data(d => d.outliers.filter(v => v <= x.domain()[1])).join("circle").attr("class", "outlier").attr("r", 2).attr("cx", v => x(v)).attr("cy", mid);
+    g.append("line").attr("class", "whisker").attr("x1", d => x(d.lo)).attr("x2", d => x(d.q1)).attr("y1", mid).attr("y2", mid);
+    g.append("line").attr("class", "whisker").attr("x1", d => x(d.q3)).attr("x2", d => x(d.hi)).attr("y1", mid).attr("y2", mid);
+    g.append("line").attr("class", "whisker").attr("x1", d => x(d.lo)).attr("x2", d => x(d.lo)).attr("y1", mid - bh / 3).attr("y2", mid + bh / 3);
+    g.append("line").attr("class", "whisker").attr("x1", d => x(d.hi)).attr("x2", d => x(d.hi)).attr("y1", mid - bh / 3).attr("y2", mid + bh / 3);
+    g.append("rect").attr("class", d => "box " + d.cls).attr("x", d => x(d.q1)).attr("width", d => Math.max(1, x(d.q3) - x(d.q1))).attr("y", mid - bh / 2).attr("height", bh).attr("rx", 2);
+    g.append("line").attr("class", "med-line").attr("x1", d => x(d.median)).attr("x2", d => x(d.median)).attr("y1", mid - bh / 2).attr("y2", mid + bh / 2);
+    attachTip(g.append("rect").attr("class", "hit").attr("width", W).attr("height", rowH), d => d.tip);
+  }
+
+  function renderOfficialQ6({ q6 }) {
+    const hi = q6.filter(d => d.rank === 1), minB = d3.min(q6, d => d.burden), lo = q6.filter(d => d.burden === minB);
+    const names = a => esc(andList(a.map(d => d.u.name)));
+    const fmtB = v => v.toFixed(3) + "%";
+    const detail = d => `total tax ${fmtC(d.taxSum)} ÷ total sale price ${fmtC(d.priceSum)}, ${fmtN(d.n)} qualifying sales`;
+    answer("q6", `Highest ${esc(andList(hi.map(d => shortUni(d.u))))} ${fmtB(hi[0].burden)} · Lowest ${esc(andList(lo.map(d => shortUni(d.u))))} ${fmtB(lo[0].burden)}`,
+      `<b>Highest burden:</b> ${names(hi)}${hi.length > 1 ? " (tied)" : ""} at <b>${fmtB(hi[0].burden)}</b> (${detail(hi[0])}). ` +
+      `<b>Lowest burden:</b> ${names(lo)}${lo.length > 1 ? " (tied)" : ""} at <b>${fmtB(lo[0].burden)}</b> (${detail(lo[0])}). ` +
+      `The highest burden is ${(hi[0].burden / lo[0].burden).toFixed(2)}× the lowest.`);
+    lollipop($("q6-chart"), q6.map(d => ({ label: shortUni(d.u), value: d.burden, hl: d.rank === 1 || d.burden === minB,
+      tip: `<b>${esc(d.u.name)}</b><br>Burden ${fmtB(d.burden)}<br>Total tax ${fmtC(d.taxSum)}<br>Total sale price ${fmtC(d.priceSum)}<br>${fmtN(d.n)} qualifying sales · rank ${d.rank}` })));
+    const used = d3.sum(q6, d => d.n), missing = d3.sum(q6, d => d.missing), nonPos = d3.sum(q6, d => d.nonPositive), tooHigh = d3.sum(q6, d => d.tooHigh);
+    $("q6-note").textContent = `Burden = total annual property tax ÷ total sale price × 100, both summed over the same qualifying sales. Of ${fmtN(VALID.length)} valid-price sales, ${fmtN(used)} qualify; left out: ${fmtN(missing)} with no tax amount (not treated as $0), ${fmtN(nonPos)} with a tax amount of $0 or less, and ${fmtN(tooHigh)} with tax of 10% of the sale price or more. This is a burden ratio derived from the recorded data, not an official statutory tax rate: tax_annual_amount is the most recent annual bill, which may be for a different year than the sale and may reflect exemptions or reassessment.`;
+    table("q6-table", "Property-tax burden by campus area: SUM(tax) ÷ SUM(sale price) × 100 (highest first)",
+      [{ h: "Rank" }, { h: "Campus area" }, { h: "Qualifying sales", r: 1 }, { h: "Total annual tax", r: 1 }, { h: "Total sale price", r: 1 }, { h: "Burden", r: 1 }, { h: "Excluded", r: 1 }],
+      q6.map(d => ({ hl: d.rank === 1 || d.burden === minB, cells: [d.rank, esc(d.u.name), fmtN(d.n), fmtC(d.taxSum), fmtC(d.priceSum), fmtB(d.burden), fmtN(d.missing + d.nonPositive + d.tooHigh)] })));
+  }
+
+  // Lollipop: stem from 0 to the value, dot at the value. items: {label, value, hl, tip}
+  function lollipop(el, items) {
+    const W = widthOf(el), rowH = 26, top = 4, labelW = Math.min(118, W * 0.3), right = 62;
+    const H = top + items.length * rowH + 24;
+    const x = d3.scaleLinear().domain([0, d3.max(items, d => d.value)]).nice().range([labelW, W - right]);
+    const svg = newSvg(el, W, H, "Lollipop chart: total annual property tax as a percentage of total sale price for each campus area, highest first");
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${top + items.length * rowH})`)
+      .call(d3.axisBottom(x).ticks(Math.max(3, Math.floor((W - labelW - right) / 70))).tickFormat(v => v + "%").tickSizeOuter(0))
+      .call(g => g.selectAll(".tick line").clone().attr("class", "gridline").attr("y2", -items.length * rowH));
+    const g = svg.selectAll("g.row").data(items).join("g").attr("transform", (d, i) => `translate(0,${top + i * rowH})`);
+    g.append("text").attr("class", d => "cat-label" + (d.hl ? " hl" : "")).attr("x", labelW - 8).attr("y", rowH / 2).attr("dy", "0.35em").attr("text-anchor", "end").text(d => d.label);
+    g.append("line").attr("class", d => "stem" + (d.hl ? " hl" : "")).attr("x1", x(0)).attr("x2", d => x(d.value)).attr("y1", rowH / 2).attr("y2", rowH / 2);
+    g.append("circle").attr("class", d => "dot" + (d.hl ? " hl" : "")).attr("r", 6).attr("cx", d => x(d.value)).attr("cy", rowH / 2);
+    g.append("text").attr("class", d => "bar-label" + (d.hl ? " cat-label hl" : "")).attr("x", d => x(d.value) + 10).attr("y", rowH / 2).attr("dy", "0.35em").text(d => d.value.toFixed(3) + "%");
+    attachTip(g.append("rect").attr("class", "hit").attr("width", W).attr("height", rowH), d => d.tip);
   }
 
   // ---------- Notes ----------
