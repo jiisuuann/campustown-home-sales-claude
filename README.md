@@ -19,6 +19,7 @@ This repository is your starting point for the Home Sales case. It already holds
 | `data/dashboard_sales.json` | Column subset of the CSV that the site reads, made by `scripts/build_dashboard_data.py` |
 | `vendor/` | D3 7.9.0, topojson-client 3.1.0 and us-atlas state outlines, with licenses |
 | `docs/EXPERIMENT_LOG.md` | Issues found while building, their fixes, and what was and wasn't tested |
+| `docs/VALIDATION.md` | Independent pandas checks of the site's answers: expected, observed, pass/fail |
 | `data/college_town_home_sales.csv` | The dataset, version 1.0: 35,442 rows. Your site reads this file. |
 | `data/college_town_home_sales.xlsx`, `.sqlite`, `.duckdb`, `.parquet` | The same data in Excel, SQLite, DuckDB and Parquet formats, with identical values |
 | `docs/data_description_sheet.md` | What every column means, and five problems in the data |
@@ -39,11 +40,13 @@ https://jiisuuann.github.io/campustown-home-sales-claude/ (after the Part 2 pull
 
 ## Data notes
 
-- **Price rule:** every figure uses sales priced $10,000 to $5,000,000 (35,371 of 35,442). The 40 sales under $10,000 (down to $0) and 31 over $5,000,000 (up to $81.5M) are the implausible prices the description sheet flags.
+- **Price rule:** valid prices are $10,000 to $5,000,000 inclusive (35,371 of 35,442 sales). Every figure uses them unless it says it uses all rows (official Q2 and the all-rows side of Q3). The 40 sales under $10,000 (down to $0) and 31 over $5,000,000 (up to $81.5M) are the implausible prices the description sheet flags.
 - **Living area:** price per sq ft and the living-area filters skip sales with a blank or 0 sq ft living area.
 - **Dates:** months, quarters and years come from `sale_date` (closing date). Sales run from 2023-03-27 to 2026-03-25, so 2023 and 2026 are partial years and are marked as such.
 - **Features:** a blank basement or fireplace value is "not reported" and is kept out of both the with and without groups.
-- **Small groups:** groups with fewer than 10 sales are shown faded and never chosen as an answer.
+- **Official Q1–Q3:** always computed from the full dataset, never filtered by the map or exploratory controls; every city is included, no minimum group size is applied, and ties share a rank (competition ranking on unrounded values). Validation results are in `docs/VALIDATION.md` (rerun with `python3 scripts/validate_official_q1_q3.py`, which needs pandas).
+- **Exploratory E1–E9 only:** groups with fewer than 10 sales are shown faded and never chosen as an answer. This rule does not apply to Q1–Q3.
+- **Days on market** (for later rounds) = `contract_date − list_date`, only on rows with both dates; a blank is never treated as 0.
 - `home_type` is not used. Repeated street addresses are kept (rows are keyed by `listing_id`).
 - **Rebuilding the data file:** `python3 scripts/build_dashboard_data.py` (standard library only) rewrites `data/dashboard_sales.json` from the CSV.
 
