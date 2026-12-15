@@ -109,7 +109,7 @@ Then open the site and compare with the Q1–Q3 answers and tables. In the brows
 
 - **Q4:** valid prices ($10,000–$5,000,000 inclusive); year from `sale_date` (6 rows with no sale date have no year and are never counted); median per campus area for 2024 and 2025; change = (median 2025 − median 2024) ÷ median 2024 × 100. Both years are complete in the data. A campus area missing either year would be shown as "no result" (none is).
 - **Q5:** days on market = `contract_date` − `list_date` in days, on valid-price rows with both dates (28,028 rows). Rows missing either date are excluded, never counted as 0. Quartiles: linear interpolation (pandas default = d3 `quantileSorted`).
-- **Q6:** burden = median over sales of `tax_annual_amount` ÷ `sale_price` × 100, on valid-price rows with a recorded tax amount (34,781 rows). Missing tax amounts are excluded, never 0; recorded values (including $0 bills and bills over $1M) are kept as recorded.
+- **Q6 (superseded — wrong formula, see "Round 1B correction" below):** burden = median over sales of `tax_annual_amount` ÷ `sale_price` × 100, on valid-price rows with a recorded tax amount (34,781 rows). Missing tax amounts are excluded, never 0; recorded values (including $0 bills and bills over $1M) are kept as recorded.
 - Ranks: competition ranking on unrounded values; ties share the best rank and are all reported.
 
 ### Headline answers
@@ -157,7 +157,9 @@ Ties: Q5 fastest is a four-way tie at 7 days; Q5 rank 6 is a two-way tie at 10 d
 | 10 | University of Florida | 4,505 / 4,505 | 7 | 25 / 25 | 74 | 52.8051 | 52.8051 | 510 | PASS |
 | 11 | University of Georgia | 2,278 / 2,278 | 8 | 27 / 27 | 72 | 52.0970 | 52.0970 | 517 | PASS |
 
-### Q6 — property-tax burden
+### Q6 — property-tax burden (SUPERSEDED: wrong formula)
+
+> These rows used the median of per-sale ratios, which is not the assignment's formula. Both the website and this check used the same wrong formula, so they agreed; the PASS below shows only that they were consistent, not that the formula was correct. The corrected results are in "Round 1B correction" below.
 
 | Rank | Campus area | Sales used exp./obs. | No tax | Burden % exp. | Burden % obs. | Median tax | Median price | Status |
 |---:|---|---:|---:|---:|---:|---:|---:|---|
@@ -178,3 +180,49 @@ Ties: Q5 fastest is a four-way tie at 7 days; Q5 rank 6 is a two-way tie at 10 d
 ```bash
 python3 scripts/validate_official_q4_q6.py
 ```
+
+## Round 1B correction — 2026-12-15: Q6 property-tax burden, official formula
+
+**Why this section exists.** The user checked the Round 1B Q6 against the official assignment instructions and found it used the wrong formula: the median of per-sale tax ÷ price ratios. The assignment requires a ratio of sums with specific exclusion rules. The earlier pandas check had repeated the same wrong formula, so its PASS did not show the formula was correct. This section validates the corrected formula.
+
+**Official formula.** For each campus area (`university`):
+
+`Property tax burden (%) = SUM(tax_annual_amount) / SUM(sale_price) × 100`
+
+Both sums cover exactly the same qualifying transactions, which must satisfy all of these:
+
+- `sale_price >= 10000` and `sale_price <= 5000000`
+- `tax_annual_amount` is not missing
+- `tax_annual_amount > 0`
+- `tax_annual_amount < 0.10 * sale_price`
+
+**Three independent calculations agree:**
+
+1. **pandas** on the original CSV (`scripts/validate_official_q4_q6.py`, rewritten from the assignment text; it also asserts that the qualifying and excluded counts add up to each area's valid-price sales).
+2. **SQL** on `data/college_town_home_sales.sqlite`: `SELECT university, COUNT(*), SUM(tax_annual_amount), SUM(sale_price), SUM(tax_annual_amount)*100.0/SUM(sale_price) FROM home_sales WHERE sale_price BETWEEN 10000 AND 5000000 AND tax_annual_amount IS NOT NULL AND tax_annual_amount > 0 AND tax_annual_amount < 0.10*sale_price GROUP BY university`. It matched pandas to 6 decimals for every area.
+3. **The website**, comparing its unrounded `window.officialResults.q6` with the pandas output.
+
+**Result: 88 of 88 Q6 values match (website vs pandas); 0 mismatches. Status: PASS.** In the same run, the Q4–Q5 values matched 143 of 143, and the Q1–Q3 regression matched 234 of 234.
+
+Qualifying sales: 34,683 of 35,371 valid-price sales. Excluded: 590 with tax missing, 11 with tax ≤ $0 (all exactly $0), and 87 with tax ≥ 10% of the sale price.
+
+| Headline | Expected (pandas) | Observed (website) | Status |
+|---|---|---|---|
+| Highest burden | University of Illinois Urbana-Champaign (1.929789%) | University of Illinois Urbana-Champaign (1.929789%) | PASS |
+| Lowest burden | Purdue University (0.630094%) | Purdue University (0.630094%) | PASS |
+
+Ties: none. All 11 burdens are distinct.
+
+| Rank | Campus area | Qualifying sales exp./obs. | Total tax exp./obs. | Total sale price exp./obs. | Burden % exp. | Burden % obs. | Missing / ≤$0 / ≥10% | Status |
+|---:|---|---:|---:|---:|---:|---:|---|---|
+| 1 | University of Illinois Urbana-Champaign | 3,636 / 3,636 | $19,456,633.00 / $19,456,633.00 | $1,008,225,786 / $1,008,225,786 | 1.929789 | 1.929789 | 24 / 0 / 3 | PASS |
+| 2 | University of Michigan | 2,966 / 2,966 | $29,238,330.00 / $29,238,330.00 | $1,930,761,583 / $1,930,761,583 | 1.514342 | 1.514342 | 37 / 0 / 4 | PASS |
+| 3 | University of Wisconsin-Madison | 5,582 / 5,582 | $40,307,653.00 / $40,307,653.00 | $2,810,010,038 / $2,810,010,038 | 1.434431 | 1.434431 | 113 / 0 / 11 | PASS |
+| 4 | The University of Iowa | 1,908 / 1,908 | $10,136,022.00 / $10,136,022.00 | $743,991,690 / $743,991,690 | 1.362384 | 1.362384 | 0 / 0 / 1 | PASS |
+| 5 | University of Florida | 5,506 / 5,506 | $26,482,946.00 / $26,482,946.00 | $2,194,169,195 / $2,194,169,195 | 1.206969 | 1.206969 | 89 / 0 / 24 | PASS |
+| 6 | University of California, Davis | 925 / 925 | $10,084,922.00 / $10,084,922.00 | $901,766,620 / $901,766,620 | 1.118352 | 1.118352 | 15 / 0 / 1 | PASS |
+| 7 | The Pennsylvania State University | 1,335 / 1,335 | $6,795,791.00 / $6,795,791.00 | $632,902,325 / $632,902,325 | 1.073750 | 1.073750 | 11 / 1 / 1 | PASS |
+| 8 | University of Georgia | 2,789 / 2,789 | $10,514,026.00 / $10,514,026.00 | $1,271,822,826 / $1,271,822,826 | 0.826690 | 0.826690 | 11 / 3 / 2 | PASS |
+| 9 | The University of North Carolina at Chapel Hill | 2,921 / 2,921 | $18,572,061.00 / $18,572,061.00 | $2,380,212,954 / $2,380,212,954 | 0.780269 | 0.780269 | 54 / 0 / 27 | PASS |
+| 10 | University of Virginia | 2,710 / 2,710 | $15,771,539.00 / $15,771,539.00 | $2,054,803,788 / $2,054,803,788 | 0.767545 | 0.767545 | 44 / 0 / 5 | PASS |
+| 11 | Purdue University | 4,405 / 4,405 | $8,969,536.00 / $8,969,536.00 | $1,423,523,850 / $1,423,523,850 | 0.630094 | 0.630094 | 192 / 7 / 8 | PASS |

@@ -159,9 +159,9 @@
 
         <article class="card q-card official stack" id="q6" aria-labelledby="q6-t">
           <div class="q-head"><span class="kicker">Q6 · Official</span><h3 id="q6-t">Which campus area has the highest and lowest property-tax burden?</h3>
-            <p class="sub">Burden = median, across a campus area's sales, of <code>tax_annual_amount</code> ÷ <code>sale_price</code> × 100. Valid prices only; sales with no recorded tax amount are left out.</p></div>
+            <p class="sub">Burden (%) = SUM(<code>tax_annual_amount</code>) ÷ SUM(<code>sale_price</code>) × 100, both over the same qualifying sales: price $10,000–$5,000,000, tax recorded, tax &gt; $0 and tax &lt; 10% of the sale price.</p></div>
           <div class="q-body"><div><div class="answer"><div class="big" id="q6-big"></div><p class="say" id="q6-say"></p></div>
-            <h4 class="chart-title" id="q6-ct">Median annual property tax as a % of sale price, by campus area</h4><div class="chart" id="q6-chart"></div></div>
+            <h4 class="chart-title" id="q6-ct">Property-tax burden: total annual tax as a % of total sale price, by campus area</h4><div class="chart" id="q6-chart"></div></div>
             <div><div class="table-wrap"><table id="q6-table"></table></div><p class="note" id="q6-note"></p></div></div>
         </article>
       </div>

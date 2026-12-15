@@ -872,13 +872,16 @@
     rankAsc(q5, "median", "rank"); // rank 1 = fastest (lowest median)
     q5.sort((a, b) => a.rank - b.rank || shortUni(a.u).localeCompare(shortUni(b.u)));
 
-    // Q6: valid prices with a recorded tax amount. Burden = tax_annual_amount / sale_price * 100, median per area.
-    const taxBy = byUni(VALID.filter(r => r.tax != null));
+    // Q6 (official assignment formula): burden % = SUM(tax_annual_amount) / SUM(sale_price) * 100 per campus area,
+    // with BOTH sums over the same qualifying sales: valid price, tax present, tax > 0 and tax < 10% of the sale price.
+    const taxQualifies = r => r.tax != null && r.tax > 0 && r.tax < 0.10 * r.price;
+    const taxBy = byUni(VALID.filter(taxQualifies));
     const q6 = UNIS.map(u => {
-      const rs = taxBy.get(u.id) || [];
-      return { u, n: rs.length, missing: VALID.filter(r => r.uni === u.id && r.tax == null).length,
-        burden: median(rs.map(r => r.tax / r.price * 100)), medTax: median(rs.map(r => r.tax)), medPrice: median(rs.map(r => r.price)),
-        zeros: rs.filter(r => r.tax === 0).length };
+      const rs = taxBy.get(u.id) || [], all = VALID.filter(r => r.uni === u.id);
+      const taxSum = d3.sum(rs, r => r.tax), priceSum = d3.sum(rs, r => r.price);
+      return { u, n: rs.length, taxSum, priceSum, burden: priceSum ? taxSum / priceSum * 100 : null,
+        missing: all.filter(r => r.tax == null).length, nonPositive: all.filter(r => r.tax != null && r.tax <= 0).length,
+        tooHigh: all.filter(r => r.tax != null && r.tax > 0 && r.tax >= 0.10 * r.price).length };
     });
     rankBy(q6, "burden", "rank"); // rank 1 = highest burden
     q6.sort((a, b) => a.rank - b.rank || shortUni(a.u).localeCompare(shortUni(b.u)));
@@ -887,7 +890,7 @@
     Object.assign(window.officialResults, {
       q4: q4.map(d => ({ university: d.u.name, n_2024: d.n24, n_2025: d.n25, median_2024: d.m24, median_2025: d.m25, pct_change: d.pct, rank: d.rank ?? null })),
       q5: q5.map(d => ({ university: d.u.name, n: d.n, q1: d.q1, median: d.median, q3: d.q3, mean: d.mean, max: d.max, rank: d.rank })),
-      q6: q6.map(d => ({ university: d.u.name, n: d.n, missing_tax: d.missing, burden_pct: d.burden, median_tax: d.medTax, median_price: d.medPrice, rank: d.rank }))
+      q6: q6.map(d => ({ university: d.u.name, n: d.n, tax_sum: d.taxSum, price_sum: d.priceSum, burden_pct: d.burden, missing_tax: d.missing, nonpositive_tax: d.nonPositive, tax_ge_10pct: d.tooHigh, rank: d.rank }))
     });
     return { q4, q5, q6, domRows };
   }
@@ -978,17 +981,18 @@
     const hi = q6.filter(d => d.rank === 1), minB = d3.min(q6, d => d.burden), lo = q6.filter(d => d.burden === minB);
     const names = a => esc(andList(a.map(d => d.u.name)));
     const fmtB = v => v.toFixed(3) + "%";
-    answer("q6", `Highest ${shortUni(hi[0].u)} ${fmtB(hi[0].burden)} · Lowest ${shortUni(lo[0].u)} ${fmtB(lo[0].burden)}`,
-      `<b>Highest burden:</b> ${names(hi)}${hi.length > 1 ? " (tied)" : ""}: the median ratio of annual property tax to sale price is <b>${fmtB(hi[0].burden)}</b> (median tax ${fmtC(hi[0].medTax)}, median price ${fmtC(hi[0].medPrice)}, ${fmtN(hi[0].n)} sales). ` +
-      `<b>Lowest burden:</b> ${names(lo)}${lo.length > 1 ? " (tied)" : ""} at <b>${fmtB(lo[0].burden)}</b> (median tax ${fmtC(lo[0].medTax)}, median price ${fmtC(lo[0].medPrice)}, ${fmtN(lo[0].n)} sales), about ${(hi[0].burden / lo[0].burden).toFixed(1)}× lower.`);
+    const detail = d => `total tax ${fmtC(d.taxSum)} ÷ total sale price ${fmtC(d.priceSum)}, ${fmtN(d.n)} qualifying sales`;
+    answer("q6", `Highest ${esc(andList(hi.map(d => shortUni(d.u))))} ${fmtB(hi[0].burden)} · Lowest ${esc(andList(lo.map(d => shortUni(d.u))))} ${fmtB(lo[0].burden)}`,
+      `<b>Highest burden:</b> ${names(hi)}${hi.length > 1 ? " (tied)" : ""} at <b>${fmtB(hi[0].burden)}</b> (${detail(hi[0])}). ` +
+      `<b>Lowest burden:</b> ${names(lo)}${lo.length > 1 ? " (tied)" : ""} at <b>${fmtB(lo[0].burden)}</b> (${detail(lo[0])}). ` +
+      `The highest burden is ${(hi[0].burden / lo[0].burden).toFixed(2)}× the lowest.`);
     lollipop($("q6-chart"), q6.map(d => ({ label: shortUni(d.u), value: d.burden, hl: d.rank === 1 || d.burden === minB,
-      tip: `<b>${esc(d.u.name)}</b><br>Burden ${fmtB(d.burden)} of sale price<br>Median tax ${fmtC(d.medTax)} · median price ${fmtC(d.medPrice)}<br>${fmtN(d.n)} sales used · ${fmtN(d.missing)} without a tax amount` })));
-    const used = d3.sum(q6, d => d.n), missing = d3.sum(q6, d => d.missing), zeros = d3.sum(q6, d => d.zeros);
-    const huge = VALID.filter(r => r.tax != null && r.tax > 1e6).length, maxTax = d3.max(VALID, r => r.tax);
-    $("q6-note").textContent = `This is a burden ratio derived from the recorded data, not an official statutory tax rate: tax_annual_amount is the most recent annual bill, which may be for a different year than the sale and may reflect exemptions or reassessment. ${fmtN(used)} valid-price sales are used; ${fmtN(missing)} with no recorded tax amount are left out (not treated as $0). Recorded values are kept as they are, including ${fmtN(zeros)} bills of exactly $0 and ${fmtN(huge)} over $1,000,000 (the largest is ${fmt$(maxTax)}); a median of per-sale ratios is used so these few cannot move the result much.`;
-    table("q6-table", "Property-tax burden by campus area (highest first)",
-      [{ h: "Rank" }, { h: "Campus area" }, { h: "Burden", r: 1 }, { h: "Sales used", r: 1 }, { h: "No tax", r: 1 }, { h: "Median tax", r: 1 }, { h: "Median price", r: 1 }],
-      q6.map(d => ({ hl: d.rank === 1 || d.burden === minB, cells: [d.rank, esc(d.u.name), fmtB(d.burden), fmtN(d.n), fmtN(d.missing), fmtC(d.medTax), fmtC(d.medPrice)] })));
+      tip: `<b>${esc(d.u.name)}</b><br>Burden ${fmtB(d.burden)}<br>Total tax ${fmtC(d.taxSum)}<br>Total sale price ${fmtC(d.priceSum)}<br>${fmtN(d.n)} qualifying sales · rank ${d.rank}` })));
+    const used = d3.sum(q6, d => d.n), missing = d3.sum(q6, d => d.missing), nonPos = d3.sum(q6, d => d.nonPositive), tooHigh = d3.sum(q6, d => d.tooHigh);
+    $("q6-note").textContent = `Burden = total annual property tax ÷ total sale price × 100, both summed over the same qualifying sales. Of ${fmtN(VALID.length)} valid-price sales, ${fmtN(used)} qualify; left out: ${fmtN(missing)} with no tax amount (not treated as $0), ${fmtN(nonPos)} with a tax amount of $0 or less, and ${fmtN(tooHigh)} with tax of 10% of the sale price or more. This is a burden ratio derived from the recorded data, not an official statutory tax rate: tax_annual_amount is the most recent annual bill, which may be for a different year than the sale and may reflect exemptions or reassessment.`;
+    table("q6-table", "Property-tax burden by campus area: SUM(tax) ÷ SUM(sale price) × 100 (highest first)",
+      [{ h: "Rank" }, { h: "Campus area" }, { h: "Qualifying sales", r: 1 }, { h: "Total annual tax", r: 1 }, { h: "Total sale price", r: 1 }, { h: "Burden", r: 1 }, { h: "Excluded", r: 1 }],
+      q6.map(d => ({ hl: d.rank === 1 || d.burden === minB, cells: [d.rank, esc(d.u.name), fmtN(d.n), fmtC(d.taxSum), fmtC(d.priceSum), fmtB(d.burden), fmtN(d.missing + d.nonPositive + d.tooHigh)] })));
   }
 
   // Lollipop: stem from 0 to the value, dot at the value. items: {label, value, hl, tip}
@@ -996,7 +1000,7 @@
     const W = widthOf(el), rowH = 26, top = 4, labelW = Math.min(118, W * 0.3), right = 62;
     const H = top + items.length * rowH + 24;
     const x = d3.scaleLinear().domain([0, d3.max(items, d => d.value)]).nice().range([labelW, W - right]);
-    const svg = newSvg(el, W, H, "Lollipop chart: median property tax as a percentage of sale price for each campus area, highest first");
+    const svg = newSvg(el, W, H, "Lollipop chart: total annual property tax as a percentage of total sale price for each campus area, highest first");
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${top + items.length * rowH})`)
       .call(d3.axisBottom(x).ticks(Math.max(3, Math.floor((W - labelW - right) / 70))).tickFormat(v => v + "%").tickSizeOuter(0))
       .call(g => g.selectAll(".tick line").clone().attr("class", "gridline").attr("y2", -items.length * rowH));

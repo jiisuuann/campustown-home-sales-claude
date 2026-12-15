@@ -369,6 +369,59 @@
   - Answers: Q4 Illinois +7.55%, with declines at UNC Chapel Hill (−4.63%) and UC Davis (−1.67%). Q5 fastest is a four-way tie at 7 days (Illinois, Michigan, Virginia, Wisconsin) and slowest is Georgia at 27 days. Q6 highest is Illinois at 1.980% and lowest is Purdue at 0.592%.
   - All six official answers stayed identical after changing the map campus area, the E1 budget and the E5 city.
   - Fixed after the screenshots: the Q4 top bar used orange, the same colour as "decline", and is now dark blue. The Q4–Q6 tables overflowed at 1,360 px, so these cards now stack. The Q6 sentence was reworded to "median ratio". Two hard-coded figures (the Q4 date range and the largest tax bill) were replaced with values computed from the data. The Q5 note first gave a different axis limit from the one drawn (200 vs 220 days); it now uses the drawn limit, and its outlier count (461) matches pandas.
+  - **Later found wrong by the user:** the Q6 formula above (median of per-sale ratios) did not follow the official assignment. It is corrected in the next entry.
+
+## 2026-12-15: Round 1B correction — Q6 property-tax burden formula
+
+- **Asked:**
+
+  ```text
+  Do not merge PR #3 yet. I found an analytical error in Q6 during my review against the official assignment instructions.
+  The assignment explicitly requires the following calculation:
+  For each campus area:
+  Property tax burden (%) = SUM(tax_annual_amount) / SUM(sale_price) × 100
+  Use only transactions satisfying all of these conditions:
+
+  * sale_price >= 10000
+  * sale_price <= 5000000
+  * tax_annual_amount is not missing
+  * tax_annual_amount > 0
+  * tax_annual_amount < 0.10 * sale_price
+
+  Both sums must use exactly the same qualifying transactions.
+  The current implementation incorrectly calculates the median of individual transaction-level tax-to-price ratios. The pandas validation script repeats the same incorrect formula, so passing that validation does not establish compliance with the assignment.
+  Please:
+
+  1. Correct the Q6 calculation in JavaScript.
+  2. Independently calculate the correct results using pandas and the original repository CSV.
+  3. Update the Q6 written answer, lollipop chart, tooltips, and supporting table.
+  4. Include each campus area's qualifying transaction count, total annual property tax, total sale price, and calculated burden percentage.
+  5. Report the highest and lowest campus areas, including any ties.
+  6. Update the methodology, README, and validation documentation to reflect the official formula and exclusion rules.
+  7. Document the original mistake, how I identified it by reviewing the assignment requirements, and how it was corrected in AGENT_LOG.md and docs/EXPERIMENT_LOG.md.
+  8. Preserve Q1–Q5, E1–E9, and all unrelated functionality.
+
+  Keep testing focused on Q6 and essential regression checks.
+  Commit using:
+  `fix: correct Q6 property tax burden calculation`
+  Push to the existing branch so PR #3 is updated. Do not create another PR or merge into main.
+  Report the corrected results and validation status.
+  ```
+
+- **The mistake:** the round's prompt asked for "a burden metric relative to sale price" without giving a formula. The agent chose its own metric, the median of per-sale `tax ÷ price` ratios, and didn't check the official assignment's definition. It then wrote the pandas check from that same chosen rule, so the website and the check agreed and the agent reported a PASS for a formula that was never the required one.
+- **How it was caught:** the user reviewed PR #3 against the official assignment instructions and found the formula and exclusion rules differed.
+- **Agent produced:**
+  - Q6 in `js/app.js` now computes SUM(tax) ÷ SUM(sale price) × 100 per campus area. Both sums run over the same qualifying sales: price $10,000–$5,000,000, tax present, tax > 0, and tax < 10% of the price.
+  - The answer, lollipop chart, tooltips and table were rewritten. The table shows qualifying sales, total annual tax, total sale price, burden and excluded count for each campus area, and the note breaks the exclusions down.
+  - The Q6 subtitle and chart title in `index.html` now state the formula.
+  - Q6 in `scripts/validate_official_q4_q6.py` was rewritten from the assignment text. It also asserts that the qualifying and excluded counts add up to each area's valid-price sales.
+  - `docs/VALIDATION.md` keeps the old Q6 table, marked SUPERSEDED with an explanation, and adds a correction section. The README and `docs/EXPERIMENT_LOG.md` are updated.
+- **Checked or changed:**
+  - Three independent calculations agree: pandas on the CSV, SQL on the SQLite copy, and the website. In the website-vs-pandas check, all Q6 values matched for all 11 areas.
+  - Corrected answer: **highest Illinois 1.930%** ($19,456,633 tax ÷ $1,008,225,786 price, 3,636 sales) and **lowest Purdue 0.630%** ($8,969,536 ÷ $1,423,523,850, 4,405 sales). There are no ties.
+  - 34,683 of 35,371 valid-price sales qualify. Excluded: 590 with no tax amount, 11 with a $0 bill, and 87 with tax of 10% of the price or more.
+  - The highest and lowest areas are the same as before, but all values and the middle ranks changed.
+  - Regression checks: Q4–Q5 unchanged and matching, Q1–Q3 234 of 234, and the official answers stay fixed when filters change.
 
 Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
 

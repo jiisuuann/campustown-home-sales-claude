@@ -72,7 +72,7 @@ Issues found while building the site, and how they were corrected. Newest at the
 - **Campus area** = `university` (11 areas). **Valid price** = $10,000–$5,000,000 inclusive, applied to all of Q4–Q6.
 - **Q4:** year from `sale_date`; median per area for 2024 and 2025; change = (2025 − 2024) ÷ 2024 × 100 on unrounded medians. An area missing a year is shown as "no result" (none is).
 - **Q5:** days on market = `contract_date − list_date` (whole days), only on rows with both dates; missing dates are excluded, never 0. Quartiles use linear interpolation; whiskers are 1.5 × IQR.
-- **Q6:** burden = median of `tax_annual_amount ÷ sale_price × 100` per area, on rows with a recorded tax amount; blanks are excluded and counted, never 0.
+- **Q6 (superseded — wrong formula, corrected in the next entry):** burden = median of `tax_annual_amount ÷ sale_price × 100` per area, on rows with a recorded tax amount; blanks are excluded and counted, never 0.
 
 ### Issues and corrections
 
@@ -97,3 +97,44 @@ Issues found while building the site, and how they were corrected. Newest at the
 - Safari, Firefox, touch devices and screen readers. Keyboard access to chart tooltips (all values are also in the tables).
 - Tablet widths other than those above, and E1–E9 filter combinations other than the defaults.
 - The live GitHub Pages site (not merged yet).
+
+## 2026-12-15: Round 1B correction — Q6 used the wrong formula
+
+### What was wrong
+
+The Round 1B Q6 calculated each campus area's **median of per-sale ratios**, `median(tax_annual_amount ÷ sale_price) × 100`, on valid-price sales with any recorded tax amount. The official assignment instructions require a **ratio of sums** with specific exclusion rules:
+
+`Property tax burden (%) = SUM(tax_annual_amount) / SUM(sale_price) × 100`, both sums over the same qualifying transactions: `10000 <= sale_price <= 5000000`, tax not missing, tax > 0, and tax < 0.10 × sale_price.
+
+### How it was found
+
+The user reviewed PR #3 against the official assignment instructions, not against the website's own documentation, and saw that the formula differed. The agent had chosen the median-of-ratios metric itself, because the round's prompt asked for "a burden metric" without giving a formula. It had not checked the official assignment text. The pandas check was written from the same chosen rule, so the website and the check agreed (PASS) while both were wrong. **Lesson:** a validation script only confirms the specification it was written from. Official formulas must come from the assignment, and a "PASS" between two implementations by the same author doesn't establish that the formula is right.
+
+### Correction
+
+| Part | Change |
+|---|---|
+| `js/app.js` | Q6 sums tax and price over the qualifying sales (valid price, tax present, tax > 0, tax < 10% of price) and divides. Each area also records qualifying count, totals and the three exclusion counts. Answer, lollipop chart, tooltips, table (qualifying sales, total annual tax, total sale price, burden, excluded) and note rewritten. |
+| `index.html` | Q6 subtitle and chart title state the official formula and rules. |
+| `scripts/validate_official_q4_q6.py` | Q6 rewritten from the assignment text. It also asserts that qualifying + excluded = each area's valid-price sales. |
+| Second check | SQL on `data/college_town_home_sales.sqlite` (read-only), independent of pandas and the website. It matched pandas for all 11 areas. |
+| Docs | `docs/VALIDATION.md` keeps the old Q6 table, marked SUPERSEDED, and adds a correction section. README data notes updated. |
+
+### Effect on the answer
+
+| | Before (median of ratios) | After (official ratio of sums) |
+|---|---|---|
+| Highest | Illinois 1.980% | Illinois 1.930% |
+| Lowest | Purdue 0.592% | Purdue 0.630% |
+| Sales used | 34,781 | 34,683 (590 missing, 11 with $0 tax and 87 with tax ≥ 10% of price excluded) |
+
+The highest and lowest areas are unchanged, but every burden value and the middle of the ranking changed. For example, Michigan moved from 3rd to 2nd and Iowa from 2nd to 4th.
+
+### Tested (Playwright, Chromium)
+
+- Q6: all values (qualifying count, total tax, total price, burden, three exclusion counts, rank for 11 areas) match pandas. Q4–Q5 values unchanged and still matching. Q1–Q3 regression 234 of 234.
+- All six official answers unchanged after changing the map and exploratory filters. No console errors, no duplicate IDs, tables fit at 1,360 px, no horizontal scroll at 390 px. Q6 screenshot checked.
+
+### Not tested
+
+- Same gaps as Round 1B: Safari, Firefox, touch devices, screen readers and the live site.
