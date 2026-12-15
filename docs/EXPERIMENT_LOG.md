@@ -36,3 +36,31 @@ Issues found while building the site, and how they were corrected. Newest at the
 - Screen-reader output, and keyboard use of the map markers (they are focusable buttons but were not tried with a keyboard).
 - Filter combinations other than the defaults, and tablet widths between 600 and 1,024 px.
 - The live GitHub Pages deployment (not merged yet).
+
+## 2026-12-15: Final assignment Round 1A — official Q1–Q3
+
+### Issues and corrections
+
+| # | Issue | How it was found | Correction |
+|---|---|---|---|
+| 1 | The first Q3 explanation sentence named "Athens, GA" in the code, with a pattern match to hide it if Athens did not fall. That was a hard-coded answer, not one computed from the data. | Code review before the browser check. | Replaced with text built from the data: the city that falls furthest, how many of its sales the price rule removes, its largest removed sale and both means. |
+| 2 | The Q2 table (6 columns) cut off the Gap column at 1,360 px, and all three official tables overflowed at 1,024 px. | Screenshot, then a check that each table's scroll width fits its box. | Tighter cell padding for official tables. The chart and table stack in one column at 1,180 px and below. All three tables then fit at 1,360 and 1,024 px. |
+| 3 | The November questions were labelled Q1–Q9, which would duplicate the official Q1–Q3 labels and page anchors. | Requirement. | Relabelled E1–E9 (headings, navigation, element IDs, code names) without changing their logic. Their 10-sale minimum is now stated as applying to E1–E9 only. |
+| 4 | The first run of the validation script failed: `r.median` on a pandas row is the `median` method, not the column. | Script error on first run. | Used `r["median"]` and `r["sales"]`. |
+
+### Checks
+
+- `data/dashboard_sales.json` regenerated: 35,442 rows and 35,442 unique `listing_id`s. Blank `list_date` (6,180) and `contract_date` (6,528) match the data sheet's totals (5,195 + 857 + 122 + 6; 6,325 + 147 + 50 + 6).
+- Q1–Q3: all 234 values the page computes match the pandas script (details in `docs/VALIDATION.md`).
+
+### Tested (one Playwright run, Chromium)
+
+- Official answers are identical before and after changing the map city (Athens, GA), the E1 budget and the E6 city.
+- E1–E9 still render. With default filters, E2–E5 and E7–E9 give the same answers as in November.
+- Map zoom and sale dots, dark theme, no duplicate element IDs, no console errors, no horizontal page scroll at 390 px. The official tables fit at 1,360 and 1,024 px.
+
+### Not tested
+
+- Safari, Firefox, touch devices and screen readers.
+- Keyboard navigation of the new charts (tooltips are mouse-only; every value is also in the tables).
+- The live GitHub Pages site (not merged yet).

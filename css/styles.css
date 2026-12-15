@@ -204,3 +204,20 @@ footer { width: min(100% - 2rem, 84rem); margin: 0 auto; padding: 1.5rem 0 3rem;
   .q-card > .filters, .q-body { padding: .85rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+/* Official graded questions */
+.q-head { padding: 1.15rem 1.15rem .8rem; border-bottom: 1px solid var(--border); }
+.q-head .sub { margin: .25rem 0 0; }
+.q-card.official { border-top: 3px solid var(--accent); }
+.chart-title { margin: 0 0 .5rem; font-size: .88rem; font-weight: 650; color: var(--text); }
+.dumb-line { stroke: var(--text-2); stroke-width: 2; opacity: .55; }
+.dumb-line.hl { stroke: var(--highlight); opacity: 1; }
+.dot.s2 { fill: var(--series-2); }
+.slope { fill: none; stroke: var(--border); stroke-width: 1.5; }
+.slope.up { stroke: var(--series-1); stroke-width: 2.5; }
+.slope.down { stroke: var(--series-2); stroke-width: 2.5; }
+.col-head { fill: var(--text-2); font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; }
+.official th, .official td { padding: .45rem .5rem; }
+.official th:first-child, .official td:first-child { padding-left: .75rem; }
+.official .q-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+@media (max-width: 1180px) { .official .q-body { grid-template-columns: minmax(0, 1fr); } }

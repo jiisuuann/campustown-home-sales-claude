@@ -2,7 +2,8 @@
 
 Reads data/college_town_home_sales.csv (never modifies it) and writes only the columns the
 site uses, in a column-oriented layout so the browser downloads far less than the 9 MB CSV.
-Every row is kept. The price rule, the living-area rule and all aggregations are applied in
+Every row is kept, keyed by listing_id (rows that share a street address are separate sales).
+Blank values are written as null, never 0. The price rule, the living-area rule and all aggregations are applied in
 the browser (js/app.js), so each number on the site is computed from these rows.
 
 Run from the repository root:
@@ -24,7 +25,7 @@ def to_int(value):
     return int(float(value)) if value != "" else None
 
 
-def to_flag(value):
+def to_flag(value):  # 0/1 flag; blank stays None (not reported), never 0
     return int(float(value)) if value != "" else None
 
 
@@ -38,12 +39,15 @@ def main():
     city_index = {key: i for i, key in enumerate(city_keys)}
     uni_index = {name: i for i, name in enumerate(universities)}
 
-    cols = {k: [] for k in ["city", "uni", "miles", "date", "price", "beds", "area",
-                            "built", "garage", "basement", "fireplace", "lat", "lon"]}
+    cols = {k: [] for k in ["id", "city", "uni", "miles", "list", "contract", "date", "price", "beds",
+                            "area", "built", "garage", "basement", "fireplace", "tax", "lat", "lon"]}
     for r in rows:
+        cols["id"].append(r["listing_id"])
         cols["city"].append(city_index[(r["city"], r["state"])])
         cols["uni"].append(uni_index[r["university"]])
         cols["miles"].append(float(r["miles_to_campus"]))
+        cols["list"].append(r["list_date"] or None)
+        cols["contract"].append(r["contract_date"] or None)
         cols["date"].append(r["sale_date"] or None)
         cols["price"].append(int(r["sale_price"]))
         cols["beds"].append(int(r["beds"]))
@@ -52,6 +56,7 @@ def main():
         cols["garage"].append(to_flag(r["has_garage"]))
         cols["basement"].append(to_flag(r["has_basement"]))
         cols["fireplace"].append(to_flag(r["has_fireplace"]))
+        cols["tax"].append(float(r["tax_annual_amount"]) if r["tax_annual_amount"] != "" else None)
         cols["lat"].append(round(float(r["latitude"]), 4))
         cols["lon"].append(round(float(r["longitude"]), 4))
 

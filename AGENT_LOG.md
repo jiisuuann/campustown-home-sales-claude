@@ -81,6 +81,113 @@
   - Cross-checked six on-page answers against pandas on the CSV; all matched (see `docs/EXPERIMENT_LOG.md`).
   - The agent got the map wrong at first: zooming to a single town drew nothing, because browsers stop drawing an SVG group scaled ~300×. Caught in a screenshot; fixed by re-projecting coordinates on each zoom step.
 
+## 2026-12-15: Final assignment Round 1A — data foundation and official Q1–Q3
+
+- **Asked:**
+
+  ```text
+  Round 1A — Data Foundation and Graded Questions Q1–Q3
+  Continue the existing College-Town Home Sales dashboard.
+  Repository: `jiisuuann/campustown-home-sales-claude`
+  Use the current session branch, which is already synchronized with `main`.
+  Read `AGENTS.md` and `docs/data_description_sheet.md`.
+  The official final assignment requirements differ from the preliminary analytical questions implemented in November. We will update the website incrementally.
+  1. Data Foundation
+  Update the existing data-processing pipeline to support the following official assignment rules:
+
+  * Valid sale prices: $10,000 to $5,000,000, inclusive.
+  * Retain all original rows for analyses that require unrestricted prices.
+  * Campus area: `university`.
+  * City: `city` and `state` combined.
+  * Days on market: `contract_date` minus `list_date`, using only rows containing both dates.
+  * Year and month: derived from `sale_date`.
+  * Missing values must not be treated as zero.
+  * Preserve separate transactions sharing the same street address. Use `listing_id` as the key.
+  * Report all ties.
+  * Do not exclude groups based on arbitrary minimum sample-size thresholds.
+
+  Update the derived JSON dataset and its generation script to include `listing_id`, `list_date`, `contract_date`, and `tax_annual_amount` for upcoming analysis rounds.
+  Do not modify the original dataset files.
+  2. Official Graded Questions
+  Implement only the following three questions in this round.
+  Q1 — Highest median sale price
+  Which city has the highest median sale price?
+
+  * Apply the valid-price rule.
+  * Show the median sale price of every city.
+  * Identify and highlight the city or cities with the highest median.
+
+  Q2 — Mean versus median
+  Using all rows without the price restriction, which city's mean sale price is furthest above its median as a percentage of the median?
+
+  * Show the mean and median sale prices of every city.
+  * Calculate the percentage gap as `(mean - median) / median * 100`.
+  * Identify the city with the largest gap.
+  * Explain in one or two sentences what causes the largest gap, using evidence from the dataset.
+
+  Q3 — Ranking changes after price filtering
+  Rank cities by mean sale price twice:
+
+  * Using all rows.
+  * Using only valid-price rows.
+
+  Rank 1 is the highest mean.
+  Show which cities change rank and by how many positions.
+  3. Presentation Requirements
+
+  * Clearly label the new official sections Q1, Q2, and Q3.
+  * Each question must include a written answer with exact numerical results and an appropriate chart.
+  * Include all cities in the visualizations or accompanying tables.
+  * Use meaningful chart titles, labels, and formatted numerical values.
+  * These three questions must always show full-dataset results and must not change when exploratory filters change.
+  * Preserve the existing dashboard's visual style, map, theme toggle, and responsive behavior.
+  * Temporarily retain the remaining preliminary analyses without changing their analytical logic, but clearly distinguish them from the official graded questions to avoid duplicate question labels.
+
+  4. Validation and Workflow
+
+  * Independently verify Q1–Q3 using pandas or SQL against the original dataset.
+  * Compare the independently calculated results with the website's displayed answers.
+  * Keep browser testing focused on the changed sections and essential regression checks.
+  * Record the exact prompt, implementation changes, and validation results in the existing project logs.
+  * Preserve all previous log entries.
+
+  Commit using:
+  `feat: implement price analysis Q1-Q3`
+  Push the changes to the current session branch and open a new pull request targeting `main`.
+  Do not merge.
+  Do not implement Q4–Q10, additional dashboard features, Insights, or major design changes in this round.
+  First provide a concise implementation plan and wait for my approval before modifying files.
+  ```
+
+  Approval with refinements, after the agent's plan:
+
+  ```text
+  Approved. Proceed with Round 1A as planned, with the following refinements:
+
+  * For Q2, use a dumbbell chart or another suitable visualization that directly compares each city's mean and median sale prices while also showing the percentage gap. Highlight the city with the largest gap.
+  * Temporarily retain E1–E9 and their existing analytical logic, including the minimum sample-size rule. Clearly distinguish this rule from the official graded questions. We will review and consolidate the exploratory sections in later rounds.
+  * Create `docs/VALIDATION.md` to accumulate independent analytical verification results throughout the remaining development rounds. Include the expected values, observed values, and pass/fail status for Q1–Q3.
+  * Calculate rankings and percentage differences using unrounded values, and handle all ties consistently.
+  * Preserve the existing visual design and working functionality.
+
+  Proceed with implementation, validation, documentation, and the specified commit and pull request.
+  Do not merge or start the next round.
+  ```
+
+- **Agent produced:**
+  - **Data:** `scripts/build_dashboard_data.py` now also writes `listing_id`, `list_date`, `contract_date` and `tax_annual_amount`; blanks stay `null`. `data/dashboard_sales.json` was regenerated: 35,442 rows, 3.9 MB. `js/app.js` keys rows by `listing_id`, keeps every row, and derives days on market (contract − list, both dates required) for later rounds.
+  - **Official Q1–Q3:** a new section between the price distribution and the exploratory analyses. It is computed once from the full dataset, so the map and filters cannot change it. It applies no minimum group size and uses competition ranking on unrounded values, with ties reported.
+    - Q1: bar chart of all 18 medians, with the top city highlighted.
+    - Q2: dumbbell chart of median and mean with the % gap, top city highlighted, and a two-sentence explanation computed from the data.
+    - Q3: slope chart of rank with all rows against rank with valid prices.
+    - Each question also has a written answer and a full table.
+  - **Exploratory E1–E9:** the November questions were relabelled E1–E9 in their headings, navigation, page IDs and code. Their logic, including the 10-sale minimum, is unchanged and is labelled as applying to E1–E9 only.
+  - **Validation:** `scripts/validate_official_q1_q3.py` is a separate pandas check run on the original CSV. `docs/VALIDATION.md` is new.
+- **Checked or changed:**
+  - All 234 compared values matched (sales, medians, means, gaps, ranks and rank changes for all 18 cities): Q1 Davis, CA $889,000; Q2 Athens, GA +32.80% (an $81,510,000 sale); Q3 Athens, GA ↓2, Madison, WI ↑1 and State College, PA ↑1.
+  - Official answers stayed identical after changing the map city and two exploratory filters. The exploratory answers match the November values.
+  - The agent's first Q3 explanation hard-coded "Athens, GA" in the code. It was caught on review and replaced with text computed from the data. The Q2 and Q3 tables were also cut off at desktop width; the official cards now stack at 1,180 px and below.
+
 Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
 
 Copy this outline for each entry:
