@@ -38,14 +38,50 @@
         <div>
           <span class="kicker">Geographic dashboard</span>
           <h2 id="geo-title">Pick a town or campus on the map</h2>
-          <p class="lede">Click a marker or use the menus. The map highlights the state, zooms to the town or campus area and shows each sale as a dot shaded by price. Everything in this section and the next follows the selection.</p>
+          <p class="lede">Click a marker or use the filters. The map highlights the state, zooms to the town or campus area and shows each matching sale as a dot shaded by price. The dashboard filters drive this section and the price distribution below; they never change the official questions Q1–Q10 or the exploratory analyses E1–E9, which keep their own controls.</p>
         </div>
       </div>
+
+      <div class="card filter-panel" id="dash-filters" role="region" aria-labelledby="fp-title">
+        <div class="fp-head">
+          <div>
+            <h3 id="fp-title">Dashboard filters</h3>
+            <p class="sub">Apply to the map, the selection KPIs, the city price chart and the price distribution. All ranges are inclusive.</p>
+          </div>
+          <div class="fp-match" aria-live="polite"><span class="fp-match-n" id="fp-match-n">–</span><span class="fp-match-l" id="fp-match-l">matching sales</span></div>
+          <button class="icon-btn" id="fp-reset" type="button">↺ Reset all filters</button>
+        </div>
+        <div class="filters fp-basic" role="group" aria-label="Basic filters">
+          <div class="field" id="fld-uni"><label for="sel-uni">Campus area</label><select id="sel-uni"></select></div>
+          <div class="field" id="fld-city"><label for="sel-city">City and state</label><select id="sel-city"></select></div>
+          <div class="field" id="fld-year"><label for="f-year">Sale year</label><select id="f-year"></select></div>
+          <div class="field" id="fld-beds"><label for="f-beds">Bedrooms (exact count)</label><select id="f-beds"></select></div>
+          <div class="field range-field fp-range" id="f-price"></div>
+        </div>
+        <p class="input-msg" id="fp-msg" role="status" aria-live="polite"></p>
+        <details class="fp-adv" id="fp-adv">
+          <summary><span>Advanced filters</span> <span class="fp-badge" id="fp-adv-count"></span></summary>
+          <div class="fp-adv-body">
+            <div class="fp-adv-ranges">
+              <div class="field range-field fp-range" id="f-area"></div>
+              <div class="field range-field fp-range" id="f-miles"></div>
+              <div class="field range-field fp-range" id="f-built"></div>
+            </div>
+            <div class="fp-feats" role="group" aria-label="Property features">
+              <div class="field" id="fld-garage"><span class="flabel" id="f-garage-l">Garage</span><div class="seg" id="f-garage" role="group" aria-labelledby="f-garage-l"></div></div>
+              <div class="field" id="fld-basement"><span class="flabel" id="f-basement-l">Basement</span><div class="seg" id="f-basement" role="group" aria-labelledby="f-basement-l"></div></div>
+              <div class="field" id="fld-fireplace"><span class="flabel" id="f-fireplace-l">Fireplace</span><div class="seg" id="f-fireplace" role="group" aria-labelledby="f-fireplace-l"></div></div>
+            </div>
+            <p class="note" id="fp-adv-note"></p>
+          </div>
+        </details>
+        <p class="fp-summary" id="fp-summary" aria-live="polite"></p>
+      </div>
+
       <div class="geo-grid">
         <div class="card map-card">
-          <div class="map-toolbar filters" role="group" aria-label="Map selection">
-            <div class="field"><label for="sel-uni">University / campus area</label><select id="sel-uni"></select></div>
-            <div class="field"><label for="sel-city">City</label><select id="sel-city"></select></div>
+          <div class="map-toolbar" role="group" aria-label="Map view">
+            <span class="map-toolbar-note" id="map-geo-note">Click a town marker to select it; the campus and city menus above stay in sync.</span>
             <button class="icon-btn reset" id="map-reset" type="button">↺ National view</button>
           </div>
           <div class="map-wrap">
@@ -66,8 +102,9 @@
           </div>
           <div class="card">
             <h3>Median sale price by city</h3>
-            <p class="sub">Click a bar to select that city. The selection is highlighted.</p>
+            <p class="sub"><b>Scope: all 18 cities.</b> Uses the year, bedroom, price and advanced filters but <b>not</b> the campus/city selection, which is only highlighted, so you can compare towns. That is why it can differ from the KPIs above, which cover the selected area only. Click a bar to select that city.</p>
             <div class="chart" id="city-chart"></div>
+            <p class="note" id="city-note"></p>
           </div>
         </div>
       </div>
@@ -79,7 +116,7 @@
         <div>
           <span class="kicker">Basic dashboard</span>
           <h2 id="ov-title">How prices are spread out</h2>
-          <p class="lede" id="ov-lede">Distribution of sale prices for the current map selection.</p>
+          <p class="lede" id="ov-lede">Distribution of sale prices for the sales matching the dashboard filters.</p>
         </div>
         <div class="filters" role="group" aria-label="Distribution options">
           <div class="field"><label for="ov-bin">Bin width</label>
@@ -258,7 +295,7 @@
       <div class="slide-head"><div>
         <span class="kicker">Exploratory analyses · not graded</span>
         <h2 id="qs-title">Exploratory analyses E1–E9</h2>
-        <p class="lede">Preliminary analyses kept for exploration. They are separate from the official questions Q1–Q3 above and use their own rule: groups with fewer than 10 sales are shown faded and never picked as an answer. Filters in an analysis change only that analysis, and each has its own reset button.</p>
+        <p class="lede">Preliminary analyses kept for exploration. They are separate from the official questions Q1–Q3 above and use their own rule: groups with fewer than 10 sales are shown faded and never picked as an answer. Filters in an analysis change only that analysis, and each has its own reset button. <b>The dashboard filters at the top of the page do not apply here.</b></p>
       </div></div>
       <div class="q-grid">
 

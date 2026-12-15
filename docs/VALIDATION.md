@@ -341,3 +341,91 @@ For each range, all 18 cities × (n, median DOM, missing-date count, rank) match
 
 - Safari, Firefox, real touch devices (pinch-zoom on the local map), screen readers, and the live GitHub Pages site.
 - Exhaustive combinations of inputs; the settings above are a deliberate sample.
+
+## Round 2A — 2026-12-15: dashboard filters and KPIs
+
+**Method.**
+- `scripts/validate_dashboard_filters.py` was written from the round's definitions, not from `js/app.js`. It uses pandas on the original CSV, with the text columns read as text.
+- For 29 filter combinations it computes the matching count, the four KPIs (with the number of sales each median uses) and the matching count for each of the 18 towns.
+- A Playwright check (Chromium) then applies each combination through the page's own controls: the menus, the typed range inputs and the feature buttons. It compares `window.dashboardResults` with relative tolerance 1e-6.
+- On every combination it also checks:
+  - the price histogram's total equals the matching count;
+  - with a campus or city selected, the map has one dot per matching sale;
+  - every town marker's count matches.
+
+**Definitions checked:**
+- Valid prices only ($10,000–$5,000,000, inclusive), combined with AND.
+- Exact bedroom count. Sale year from `sale_date`.
+- An off range (the full data extent, which is the default) keeps missing values. An active range needs a usable value, and for living area that means above 0.
+- Features: 1 = Yes, 0 = No, blank = Unknown.
+- Median price per sq ft = median of per-sale price ÷ living area, over sales with living area above 0.
+- Median distance uses `miles_to_campus` as recorded.
+
+**Result: 1,211 values and checks compared, 0 mismatches.** Expected = pandas; observed = website (identical in every row below).
+
+| Combination | Matching sales | Median price | Median $/sq ft (n) | Median miles (n) | Status |
+|---|---:|---:|---:|---:|---|
+| default (no filters) | 35,371 | $410,000.00 | $211.92 (34,871) | 3.40 (35,371) | PASS |
+| campus with several cities: Illinois | 3,663 | $245,000.00 | $150.30 (3,650) | 2.80 (3,663) | PASS |
+| single city: Davis, CA | 941 | $889,000.00 | $492.71 (941) | 2.00 (941) | PASS |
+| year 2025 + exactly 3 beds | 5,803 | $370,000.00 | $218.81 (5,739) | 3.50 (5,803) | PASS |
+| price 300,000-400,000 (inclusive) | 7,918 | $350,000.00 | $201.26 (7,742) | 3.90 (7,918) | PASS |
+| price exactly 300,000 | 284 | $300,000.00 | $190.48 (278) | 3.55 (284) | PASS |
+| price beyond valid scope 1,000-9,000,000 (= default) | 35,371 | $410,000.00 | $211.92 (34,871) | 3.40 (35,371) | PASS |
+| living area 1,500-2,500 sq ft | 15,645 | $401,100.00 | $208.58 (15,645) | 3.60 (15,645) | PASS |
+| living area 0-20,000 typed (covers extent = off, missing kept) | 35,371 | $410,000.00 | $211.92 (34,871) | 3.40 (35,371) | PASS |
+| living area 1-1,000 (active: blank and 0 excluded) | 2,344 | $188,000.00 | $221.49 (2,344) | 2.60 (2,344) | PASS |
+| distance 0.5-1.0 mi | 1,773 | $475,000.00 | $272.80 (1,735) | 0.80 (1,773) | PASS |
+| year built 2000-2026 | 11,064 | $465,000.00 | $214.71 (10,879) | 4.90 (11,064) | PASS |
+| year built exactly 1900 | 191 | $292,000.00 | $200.46 (187) | 1.60 (191) | PASS |
+| garage = yes | 25,435 | $426,500.00 | $209.44 (25,125) | 3.80 (25,435) | PASS |
+| garage = no | 9,936 | $351,000.00 | $220.93 (9,746) | 2.70 (9,936) | PASS |
+| garage = unknown | 0 | Unavailable | Unavailable (0) | Unavailable (0) | PASS |
+| basement = yes | 15,269 | $437,700.00 | $211.27 (15,181) | 3.30 (15,269) | PASS |
+| basement = no | 5,923 | $310,000.00 | $180.90 (5,583) | 3.70 (5,923) | PASS |
+| basement = unknown | 14,179 | $430,000.00 | $228.93 (14,107) | 3.40 (14,179) | PASS |
+| fireplace = yes | 17,631 | $486,500.00 | $210.20 (17,346) | 3.40 (17,631) | PASS |
+| fireplace = no | 7,762 | $310,000.00 | $199.40 (7,729) | 3.20 (7,762) | PASS |
+| fireplace = unknown | 9,978 | $399,900.00 | $228.55 (9,796) | 3.80 (9,978) | PASS |
+| combo: Georgia, 2024, 4 beds, $200K-$500K, garage yes, fireplace yes | 131 | $400,000.00 | $170.29 (98) | 4.60 (131) | PASS |
+| combo: Ann Arbor, built 1950-1990, 1-3 mi, basement no | 22 | $395,125.00 | $276.63 (22) | 2.40 (22) | PASS |
+| combo: Wisconsin, basement unknown, fireplace no, area 1,000-3,000 | 12 | $337,500.00 | $208.43 (12) | 4.25 (12) | PASS |
+| empty: Savoy, IL with exactly 9 beds | 0 | Unavailable | Unavailable (0) | Unavailable (0) | PASS |
+| empty: garage unknown + Purdue | 0 | Unavailable | Unavailable (0) | Unavailable (0) | PASS |
+
+**What the table shows:**
+- **Missing values:**
+  - A typed living-area range of 0–20,000 covers the whole extent, so it stays off and keeps all 35,371 sales, including the 500 with a blank or 0 area.
+  - An active 1–1,000 range keeps only sales with a usable area.
+  - Yes + No + Unknown adds up to all 35,371 sales for each feature, which the script asserts.
+- **Garage Unknown** gives 0 sales, because `has_garage` has no blanks.
+- **Price beyond the valid range** ($1,000–$9,000,000) gives the same result as no filter.
+- **Empty results:** in all three empty combinations the count reads 0, the three medians read "Unavailable" (never $0 or 0 mi), and the histogram shows an empty message.
+
+**Interaction checks (all PASS):**
+- **Map to menus:** clicking the Davis marker sets both the city and the campus menus.
+- **Campus to city:** changing the campus clears a city from another campus and limits the city list to that campus's 3 cities.
+- **City menu to map:** choosing a city makes its marker active and highlights its state.
+- **Property filters:** changing one (garage: No) updates the dots, markers, KPIs, city chart and its scope note, and the camera doesn't move. Town-marker positions are identical before and after.
+- **Sliders:**
+  - For each of the four ranges (price, living area, distance, year built), both handles update the typed inputs and the state.
+  - Typing an exact maximum moves its slider and keeps the typed value unsnapped (for example 9.37 mi and $2,500,000).
+- **Reversed and invalid input:**
+  - A reversed price shows exactly "Minimum price must not exceed maximum price.", keeps the inputs, and pauses the count, KPIs, dots and histogram. Fixing the range brings the results back automatically.
+  - A reversed living area, a blank input and a non-integer year built each show their own message.
+- **Collapsed panel:** collapsing advanced filters keeps them applied. The badge reads "2 active", the summary lists them, and reopening shows the same values.
+- **Reset all:** restores every default and leaves the Q7 and Q8 inputs untouched.
+
+**Regression (all PASS):**
+- The Q1–Q10 results and their answer and table text are byte-identical after all the dashboard changes above.
+- Q1–Q6 match pandas again: 234 values for Q1–Q3, and Q4–Q6 including the corrected Q6.
+- The Q7–Q10 default answers match `exp710` (the Round 1C pandas output). The Q10 local map still responds, with qualifying dots = n.
+- E1–E9 render. No duplicate IDs and no console errors.
+- The SHA-256 hashes of all five dataset files are unchanged, and git shows no changes under `data/`.
+- Dark-theme screenshot checked. At 390 px there is no horizontal page scroll, and the filter panel was screenshot.
+
+**Issue found and fixed:** the first run raised a console error when a range input was blank. The active-filter summary tried to format the blank value; it now skips ranges whose input is invalid.
+
+**Not tested:**
+- Safari, Firefox, real touch devices (dragging slider handles by touch), screen readers, and the live site.
+- Every possible combination of filters; the 29 above are a deliberate sample.

@@ -805,6 +805,409 @@
   - **Phone layout:** a screenshot showed the Q10 bedroom icons wrapping 2 × 2, which was fixed to a single row.
   - **Not tested:** Safari, Firefox, touch devices, screen readers and the live site.
 
+## 2026-12-15: Final assignment Round 2A — dashboard filters, KPI integration and map interaction
+
+- **Asked (round prompt, verbatim):**
+
+  ```text
+  Round 2A — Dashboard Filters, KPI Integration, and Map Interaction
+  Continue developing the existing College-Town Home Sales dashboard.
+  Repository: `jiisuuann/campustown-home-sales-claude`
+  Session branch: `claude/eager-dirac-vqyqvr`
+  Synchronize the existing session branch with the latest remote `main`, including merged PR #4 (`d20262f0680af57c105ee95aefda0f0c807ce455`).
+  Read the relevant project instructions, data description, existing implementation, and validation records.
+  Do not rebuild the website.
+  1. Objective
+  Implement and strengthen the following required features from the final course assignment:
+
+  * F1: Dashboard filters and dynamically updated KPIs.
+  * F2: Interactive map connected to relevant analytical results.
+  * F3: Non-price range filters with draggable minimum and maximum slider handles and synchronized numeric inputs.
+  * F4: Property-feature filters for garage, basement, and fireplace, including unknown values.
+
+  Reuse the components and interaction patterns developed in previous rounds wherever possible.
+  2. Scope and Preservation
+  Preserve:
+
+  * All official Q1–Q6 calculations and fixed answers.
+  * All official Q7–Q10 calculations, independent controls, charts, and reset behavior.
+  * The corrected Q6 property-tax burden formula.
+  * The existing Q10 local map, county boundaries, and geographic assets.
+  * The existing exploratory E1–E9 analyses and their question-specific rules.
+  * Existing light/dark mode and responsive behavior.
+  * Original datasets.
+  * Previous development and validation records.
+
+  The new common dashboard filters must affect the main exploratory dashboard, its map, KPIs, and relevant visualizations.
+  They must NOT affect official Q1–Q6 or official Q7–Q10.
+  Do not silently change the analytical definitions or question-specific controls of E1–E9. Clearly distinguish global exploration controls from independent analysis controls.
+  3. Common Filter Panel
+  Add a unified filter panel at the top of the existing main exploratory dashboard.
+  Keep the current overall page structure. Do not introduce a permanent left sidebar in this round.
+  Basic filters — always visible
+  Provide:
+
+  * Campus area / university.
+  * City and state.
+  * Sale year.
+  * Bedroom count.
+  * Sale price range.
+
+  Include an "All" or "Any" option wherever appropriate.
+  Campus and city selections must remain geographically consistent.
+  For example:
+
+  * Selecting a campus area should restrict the available cities to those associated with that campus area.
+  * Selecting a city should synchronize the corresponding geographic selection.
+  * Do not leave conflicting or impossible campus/city combinations active.
+
+  Reuse the existing map selection controls instead of maintaining redundant geographic selection systems.
+  Bedroom filtering must support every bedroom count present in the dataset, including uncommon values.
+  Clearly distinguish an exact bedroom-count selection from any optional minimum-bedroom selection. Do not introduce ambiguous semantics.
+  Price range
+  Reuse the price-range control patterns established in Q8:
+
+  * Dual-handle slider.
+  * Synchronized minimum and maximum numeric inputs.
+  * Arbitrary exact numeric input.
+  * Clear display of the active price range.
+
+  Use the existing valid-price scope of $10,000–$5,000,000, inclusive, for the main exploratory dashboard.
+  If users enter a reversed range:
+
+  * Preserve their inputs.
+  * Display a clear validation message.
+  * Do not automatically swap the values.
+  * Do not show stale results as if they match the invalid selection.
+
+  4. Collapsible Advanced Filters
+  Add an expandable and collapsible section labeled "Advanced filters" below the basic filters.
+  The advanced section must include all three non-price range filters:
+  A. Living area
+
+  * Use the dataset's living-area field.
+  * Unit: square feet.
+  * Provide a dual-handle range slider and synchronized minimum and maximum numeric inputs.
+
+  B. Distance to campus
+
+  * Use the original `miles_to_campus` field.
+  * Unit: miles.
+  * Provide a dual-handle range slider and synchronized minimum and maximum numeric inputs.
+  * Do not calculate replacement distances from map coordinates.
+
+  C. Year built
+
+  * Use the original year-built field.
+  * Provide a dual-handle range slider and synchronized minimum and maximum numeric inputs.
+  * Accept integer years.
+
+  Shared requirements for non-price ranges
+
+  * Both minimum and maximum handles must be draggable.
+  * Both numeric inputs must be editable.
+  * Slider and numeric input values must stay synchronized.
+  * Numeric inputs must support appropriate exact values without unnecessary snapping.
+  * Boundaries are inclusive.
+  * Determine range limits from the actual dataset and documented data semantics.
+  * Do not invent arbitrary limits or remove unusual values without documenting the reason.
+  * Choose appropriate slider scales based on the actual distributions.
+  * Explain reversed ranges and invalid values.
+  * Support keyboard interaction and accessible labels.
+  * Display units clearly.
+
+  Important missing-data behavior:
+  When a non-price range filter is inactive or at its unrestricted default, it should not silently exclude records simply because that field is missing.
+  When a user actively restricts a range, records without a usable value for that field cannot satisfy that restriction.
+  Make the distinction explicit in the implementation and methodology.
+  Inspect the original data before settling any additional treatment of implausible or unusual values.
+  Collapsing the advanced panel must not reset or deactivate its filters. Show an active-filter count or another clear indication when hidden advanced filters remain active.
+  5. Property-Feature Filters
+  Inside the advanced filter panel, add independent controls for:
+
+  * Garage.
+  * Basement.
+  * Fireplace.
+
+  Each feature must support four states:
+
+  * Any
+  * Yes
+  * No
+  * Unknown
+
+  Use compact segmented controls or an equivalent accessible interface consistent with the existing design.
+  Use the documented encoding of each source field.
+  Important:
+
+  * Unknown or blank values must remain distinct from No.
+  * Do not convert missing values to false.
+  * Any must include Yes, No, and Unknown.
+  * Multiple active feature filters must combine correctly with one another and with the other dashboard filters.
+
+  Inspect and document the actual source values before implementing the mapping.
+  If the browser-ready JSON currently loses any necessary distinctions between missing and explicit negative values, correct the data-generation logic while preserving the original CSV.
+  6. Unified Filter State
+  Create or extend a single coherent state model for the common exploratory dashboard filters.
+  The state should include:
+
+  * Campus area.
+  * City.
+  * Sale year.
+  * Bedroom count.
+  * Minimum and maximum sale price.
+  * Living-area range.
+  * Campus-distance range.
+  * Year-built range.
+  * Garage status.
+  * Basement status.
+  * Fireplace status.
+
+  All relevant exploratory dashboard components should derive their results from the same filtered transaction set.
+  Use AND logic across independent active filter categories.
+  Avoid maintaining conflicting copies of filter values in the map, dropdowns, sliders, and KPI calculation functions.
+  Provide:
+
+  * A prominent "Reset all filters" control.
+  * A concise summary of active filters.
+  * A visible matching-sales count.
+  * Clear empty-result handling.
+
+  Resetting the common filters must not reset the independent Q7–Q10 controls.
+  Prepare the filter-state structure for serialization and restoration through URL parameters in Round 2B, but do not implement URL sharing yet.
+  7. KPI Integration
+  Keep the existing four main exploratory KPIs.
+  Do not add new KPI cards in this round.
+  The four KPIs are:
+
+  1. Matching sales count.
+  2. Median sale price.
+  3. Median price per square foot.
+  4. Median distance to campus.
+
+  All four must update dynamically whenever a relevant common filter or geographic selection changes.
+  Calculation rules:
+  Matching sales
+  Count all transactions satisfying the active common filter conditions and the exploratory dashboard's valid-price rule.
+  Median sale price
+  Calculate the median sale price among the matching transactions.
+  Median price per square foot
+  Calculate price per square foot for each matching transaction with a usable, strictly positive living area.
+  Then calculate the median of those individual transaction-level values.
+  Do not divide the median sale price by the median living area.
+  Median distance to campus
+  Calculate the median of the original `miles_to_campus` values among matching transactions with a recorded usable distance.
+  Exclude missing metric values only from the applicable KPI calculation, not automatically from the overall matching-sales count.
+  Where useful, expose the number of observations used in a KPI through supporting text or tooltips.
+  When no transactions match:
+
+  * Matching sales must display 0.
+  * Median-based KPIs must display "Unavailable" or an equivalent clear label.
+  * Do not display $0 or 0 miles as a substitute for a missing median.
+
+  8. Interactive Map Integration
+  Extend the existing primary geographic map so it reflects the unified exploratory filter state.
+  Preserve its existing national, state, city, and campus exploration behavior.
+  Required interactions:
+
+  * Selecting a geographic region on the map updates the relevant geographic filters and the matching results.
+  * Changing geographic dropdowns updates the map selection.
+  * Changing non-geographic filters updates relevant map counts, markers, and summaries.
+  * KPI values and relevant exploratory charts reflect the same filtered transaction set.
+  * Changing filters must not unexpectedly reset unrelated filter selections.
+
+  Use the existing rendering and aggregation strategy where possible to maintain performance.
+  For regions without matching transactions:
+
+  * Do not imply that transactions are present.
+  * Preserve sufficient geographic context for users to change their selection.
+  * Clearly communicate that there are no matching sales.
+
+  Avoid excessive map zooming or camera movement when users adjust non-geographic filters.
+  Do not change the independent Q10 local map.
+  Campus landmark markers remain deferred until a later design-improvement round.
+  9. Exploratory Visualization Integration
+  Connect the existing main exploratory price-distribution chart and other directly associated dashboard visualizations to the common filtered transaction set.
+  Ensure:
+
+  * Histogram counts reconcile with matching transactions.
+  * Chart labels and summaries reflect the active scope.
+  * Geographic and property filters produce consistent results.
+  * Empty states replace stale chart content.
+  * Chart tooltips and labels remain readable.
+
+  Preserve the independent E1–E9 analytical sections and their existing definitions unless a minimal integration change is required.
+  Before implementation, explicitly identify which visualizations will respond to the common filters and which will retain independent controls.
+  The distinction must also be understandable to website visitors.
+  10. Design and Accessibility
+  Follow the approved design direction:
+
+  * Top filter panel.
+  * Always-visible basic filters.
+  * Collapsible advanced filters.
+  * All three non-price range controls.
+  * Existing four KPI cards.
+  * Compact and consistent property-feature selectors.
+
+  Reuse the current visual language, typography, spacing, colors, and control styles.
+  Ensure:
+
+  * Clear visual distinction between active and inactive filters.
+  * Visible keyboard focus states.
+  * Meaningful input labels and accessible control names.
+  * Comfortable slider handle sizes.
+  * Proper light/dark theme support.
+  * Responsive behavior on desktop, tablet, and phone.
+  * No horizontal page scrolling on narrow screens.
+
+  This round should focus on functional integration, not a full visual redesign.
+  11. Independent Validation
+  Create a focused validation script:
+  `scripts/validate_dashboard_filters.py`
+  Use pandas or SQL on the original CSV to independently calculate expected filtered transaction counts and the four KPI values.
+  Do not derive the independent validation formula by copying the website's JavaScript.
+  Test representative combinations, including:
+
+  * Default unrestricted geographic and property filters.
+  * A campus area containing multiple cities.
+  * A single city.
+  * Sale year and exact bedroom count.
+  * Inclusive price-range boundaries.
+  * Living-area restriction.
+  * Campus-distance restriction.
+  * Year-built restriction.
+  * Each feature's Yes, No, and Unknown states.
+  * Several combined filters.
+  * Missing-value behavior.
+  * Empty-result combinations.
+
+  Include a focused browser check covering:
+
+  * Expected versus observed filtered counts and KPI values.
+  * Map-to-dropdown synchronization.
+  * Dropdown-to-map synchronization.
+  * Map and chart updates after property filters change.
+  * Both handles of each non-price range slider.
+  * Numeric input and slider synchronization.
+  * Reversed and invalid ranges.
+  * Advanced filter collapse and reopen behavior.
+  * Preservation of active hidden filters.
+  * Reset-all behavior.
+  * Dark theme and responsive phone layout.
+
+  Regression checks:
+
+  * Q1–Q6 remain unchanged.
+  * Q7–Q10 retain independent controls and correct results.
+  * Q10's local map remains functional.
+  * E1–E9 continue to work.
+  * Original source datasets remain unchanged.
+
+  Report exactly what was tested and what was not tested.
+  12. Documentation and Git Workflow
+  Append new entries to:
+
+  * `AGENT_LOG.md`
+  * `docs/EXPERIMENT_LOG.md`
+  * `docs/VALIDATION.md`
+
+  Preserve all existing entries.
+  Record:
+
+  * This exact prompt.
+  * Approved design decisions.
+  * Actual source field encodings.
+  * Filter semantics and missing-value treatment.
+  * KPI formulas.
+  * Map synchronization behavior.
+  * Validation results.
+  * Issues found and fixes made.
+  * Known limitations.
+
+  Update the relevant README and methodology sections.
+  Commit using:
+  `feat: expand dashboard filters and KPI integration`
+  Push to the existing session branch.
+  Open a new pull request targeting main.
+  Do not merge or delete the branch.
+  13. Scope Boundary
+  Do not implement the following in this round:
+
+  * URL-based filter sharing.
+  * Side-by-side geographic comparison.
+  * General sortable table functionality.
+  * Insights essays.
+  * Campus landmark research and markers.
+  * Full-page visual redesign.
+  * Separate design-polish rounds.
+
+  These belong to subsequent rounds.
+  14. Plan Before Implementation
+  First inspect the current code and the original dataset.
+  Present a concise implementation plan explaining:
+
+  1. The existing components you will reuse.
+  2. The unified filter-state architecture.
+  3. Actual data ranges and missing-value counts for living area, distance, and year built.
+  4. Actual garage, basement, and fireplace encodings.
+  5. Which existing dashboard components will respond to the common filters.
+  6. How map and dropdown interactions will stay synchronized.
+  7. Any analytical or design decisions requiring my approval.
+
+  Keep the plan focused. Avoid unnecessary repository-wide scans, large raw-data dumps, or repeated tool-output retrieval.
+  Wait for my approval before modifying project files.
+  ```
+
+- **Agent proposed a plan:**
+  - The plan reused the map selection, the Q8 range pattern, the KPI cards and the segmented buttons, with one `FILTERS` state.
+  - It listed the actual ranges and encodings and said which components respond to the filters.
+  - It asked for six decisions:
+    1. exact bedroom count only;
+    2. use `has_garage` and document its conflicts with `garage_spaces`;
+    3. keep all positive living areas;
+    4. a range is active only when narrower than the data extent;
+    5. sale year "Any" includes the 6 undated sales;
+    6. a full-width panel at the top of the geographic section with a collapsible advanced part.
+
+- **Approved (verbatim):**
+
+  ```text
+  Approved. Proceed with all six recommended decisions and the proposed Round 2A implementation plan.
+
+  One clarification: keep the city-level price comparison chart across all cities, applying non-geographic filters and highlighting the selected geography. Clearly label its analytical scope so visitors understand why it differs from the geographically filtered KPIs and histogram.
+
+  Document the garage-field inconsistencies, unusual living-area values, and missing-value treatment without silently modifying the source data.
+
+  Complete the planned independent validation and regression checks, preserve the existing logs, and open a new PR using the previously specified commit message.
+
+  Do not merge or start Round 2B.
+  ```
+
+- **Design decisions recorded:**
+  - The six recommendations above, as approved.
+  - The city chart covers all 18 cities with the non-geographic filters and highlights the selection, with a visible scope note.
+  - Source data is not modified; anomalies are documented in the README, `docs/EXPERIMENT_LOG.md` and `docs/VALIDATION.md`.
+
+- **Agent produced:**
+  - `index.html`: the filter panel (basic filters, collapsible advanced filters, matching count, active-filter summary, reset all). The campus and city menus moved into it; scope text was added to the city chart, the price distribution and the E1–E9 intro.
+  - `css/styles.css`: panel layout, active and error states, the advanced-filter badge, hollow markers for towns with no matches, and the "Unavailable" KPI style, for both themes and phone widths.
+  - `js/app.js`:
+    - unified state (`FILTERS`, `FILTER_DEFAULTS`, `filtersToObject` and `filtersFromObject`);
+    - a generic two-handle range control (`RANGES`, `buildRange`);
+    - validation (`rangeError`) and `rangeActive`;
+    - `nonGeoTest` and `refreshDashboard`;
+    - the map split into camera (`zoomToSelection`) and dots (`setDots`);
+    - KPIs, the city chart and the histogram rewired to the filtered set;
+    - `window.dashboardResults` for checking.
+  - `scripts/validate_dashboard_filters.py`. README and page data notes updated.
+
+- **Checked or changed:**
+  - **pandas vs website:** 1,211 values and checks across 29 filter combinations plus interaction and regression checks, with 0 failures.
+  - **Bug fixed:** a blank range input threw a console error in the active-filter summary. Fixed and rechecked.
+  - **Regression:** Q1–Q10 unchanged, the Q10 map works, E1–E9 render, and the dataset files are unchanged by SHA-256.
+  - **Layout:** dark-mode and 390 px phone screenshots checked.
+  - **Not tested:** Safari, Firefox, touch devices, screen readers and the live site.
+
 Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
 
 Copy this outline for each entry:
