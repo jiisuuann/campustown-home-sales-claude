@@ -217,3 +217,12 @@ The highest and lowest areas are unchanged, but every burden value and the middl
 - Safari, Firefox, touch dragging, screen readers, and the live site.
 - When a campus or city is selected, the zoomed map fills the state in the selection colour behind the dots, which is the existing look. Contrast with the lightest price dots could be improved in a design round.
 - URL sharing is deferred to Round 2B.
+
+## 2026-12-15: Pending items for the design-improvement rounds
+
+Recorded after Round 2A was approved and merged (PR #5, merge commit `735abce`). These are deferred, not fixed.
+
+| # | Item | Where | Detail | Raised |
+|---|---|---|---|---|
+| 1 | Map contrast when zoomed in | Main geographic map (`#map`), light and dark themes | When a campus or city is selected, the selected state fills the zoomed view in the selection colour (`--state-sel`). The lightest price-ramp sale dots then have low contrast against it, so the cheapest sales are hard to see. Possible fixes: a neutral or much lighter fill at high zoom, a thin outline on the sale dots, or a price ramp checked for contrast against the fill in both themes. | Round 2A review |
+| 2 | Campus landmark markers | Q10 local map (`CAMPUS_LANDMARKS` hook in `js/app.js`) | Deferred since Round 1C: add markers only with researched, verified coordinates, never placeholders. | Round 1C approval |
