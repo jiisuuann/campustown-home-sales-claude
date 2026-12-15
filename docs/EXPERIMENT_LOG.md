@@ -177,3 +177,43 @@ The highest and lowest areas are unchanged, but every burden value and the middl
 ### Not tested
 
 - Safari, Firefox, real touch devices, screen readers, and the live site (it updates only after the PR is merged).
+
+## 2026-12-15: Final assignment Round 2A — dashboard filters, KPIs and map
+
+**Goal.** One common filter state drives the main map, the four KPIs, the city price chart and the price histogram, while Q1–Q10 and E1–E9 stay independent.
+
+### What was built
+
+| Part | Choice and reason |
+|---|---|
+| State | A single `FILTERS` object holds campus, city, year, beds, price, living area, distance, year built and the three features. The map code's `sel` is the same object, not a copy. `filtersToObject()` and `filtersFromObject()` are ready for Round 2B's URL sharing, but no URL code was added. |
+| Geography | Campus and city menus moved into the panel (same IDs). A city always sets its campus; changing the campus clears a city from another campus. Map markers and city bars call the same `setSelection()`. The camera moves only for geographic changes, and it fits all valid sales of the area, not just the filtered ones, so property filters never re-zoom. |
+| Basic filters | Campus, city, sale year (Any or 2023–2026), exact bedrooms (Any or every count in the data), and price (log dual slider with exact inputs, reused from Q8). |
+| Advanced filters | A `<details>` panel with living area (log), distance (linear, 0.1 mi steps) and year built (linear, whole years), each with two handles and exact inputs, plus segmented Any / Yes / No / Unknown buttons for garage, basement and fireplace. Collapsing it keeps the filters applied; a badge shows how many are active. |
+| Missing values | A range at its full extent is off and keeps rows with no value. A narrowed range needs a usable value, and living area must be above 0. Blank feature values are Unknown, never No. |
+| KPIs | Matching sales; median sale price; median of per-sale price ÷ living area (area above 0); median `miles_to_campus`. Each shows how many sales it uses. With no matches, the count reads 0 and the medians read "Unavailable". |
+| Map | Town markers are sized by matching sales; towns with none show as hollow dashed markers whose tooltip says so. A selected area shows one dot per matching sale. The status line states the count or "no matching sales". |
+| City chart | Per the user's clarification, it covers all 18 cities with the non-geographic filters and only highlights the selection. A scope line says why it differs from the KPIs, and a note lists cities with no matching sales. |
+| Data | No rebuild: `dashboard_sales.json` already keeps blanks as null and 0 as 0. The source files are untouched. |
+
+### Source facts recorded (valid-price rows)
+
+- `has_garage`: 1 = 25,435, 0 = 9,936, no blanks. It conflicts with `garage_spaces` in some rows: 106 have `has_garage` = 0 but spaces > 0, 14 have `has_garage` = 1 with 0 spaces, and 2,805 have `has_garage` = 1 with spaces blank. The filter uses `has_garage` as documented.
+- `has_basement`: 15,269 / 5,923 / 14,179 blank. `has_fireplace`: 17,631 / 7,762 / 9,978 blank.
+- `living_area_sqft`: 373 blank and 127 zero. Positive values run 4–15,658, with 7 under 400 and 14 above 10,000; all are kept.
+- `miles_to_campus` runs 0.2–15.1 with no blanks. `year_built` runs 1900–2026 with 1 blank and 191 homes at 1900 (possibly a placeholder; kept and documented).
+
+### Issues found and fixed
+
+- A blank range input crashed the active-filter summary, which tried to format the blank. It now skips invalid ranges.
+- Two of my own browser-check expectations were wrong (a whitespace-stripped label match, and a slider-position threshold). I corrected the checks, not the page.
+
+### Tested
+
+- 1,211 values and checks, with 0 failures: 29 filter combinations compared with pandas, the interaction checks, and the regression checks (see `docs/VALIDATION.md`).
+
+### Not tested / known limitations
+
+- Safari, Firefox, touch dragging, screen readers, and the live site.
+- When a campus or city is selected, the zoomed map fills the state in the selection colour behind the dots, which is the existing look. Contrast with the lightest price dots could be improved in a design round.
+- URL sharing is deferred to Round 2B.

@@ -25,7 +25,7 @@ This repository is your starting point for the Home Sales case. It already holds
 | `docs/data_description_sheet.md` | What every column means, and five problems in the data |
 | `AGENTS.md` | Project instructions for your AI coding agent |
 | `AGENT_LOG.md` | Your agent log |
-| `scripts/` | Scripts that make smaller data files for the site, and the pandas checks of the official answers (`validate_official_q1_q3.py`, `_q4_q6.py`, `_q7_q10.py`) |
+| `scripts/` | Scripts that make smaller data files for the site, and the pandas checks of the official answers (`validate_official_q1_q3.py`, `_q4_q6.py`, `_q7_q10.py`, `validate_dashboard_filters.py`) |
 | `.github/workflows/pages.yml` | Publishes the site to GitHub Pages each time you push to main. It publishes your files as they are. If you switch to a framework that needs a build step, have your agent update it. |
 
 Don't edit any of the five dataset files. Your site needs only the CSV file. The other formats make it easier to check numbers a second way, for example with a pivot table in Excel or a SQL query on the SQLite file. In SQLite and DuckDB, the table is named `home_sales`.
@@ -48,6 +48,24 @@ https://jiisuuann.github.io/campustown-home-sales-claude/ (after the Part 2 pull
 - **Official Q4–Q6 (by campus area = `university`):** same fixed, unfiltered pattern. Q4: median valid-price sale in 2024 vs 2025 (year from `sale_date`), change = (2025 − 2024) ÷ 2024 × 100. Q5: days on market = `contract_date − list_date` on valid-price sales with both dates (missing dates excluded, never 0). Q6 (official formula): property-tax burden (%) = SUM(`tax_annual_amount`) ÷ SUM(`sale_price`) × 100 per campus area, with both sums over the same qualifying sales: price $10,000–$5,000,000, tax not missing, tax > 0 and tax < 10% of the sale price (34,683 of 35,371 valid-price sales qualify). It is a ratio from the recorded data, not a statutory tax rate. Check with `python3 scripts/validate_official_q4_q6.py`.
 - **Official interactive Q7–Q10:** each question has its own inputs and reset; changing them never alters Q1–Q6. Inputs and thresholds are inclusive, there is no minimum sample size, and every tie is reported. Q7: median valid-price sale by city for homes with **exactly** N bedrooms (any bed count in the data, 1–16, 30, 31 or 34); a city with no such sale is shown as "unavailable", never $0. Q8: median days on market by city for valid-price sales inside the chosen price range that have both dates; amounts outside $10,000–$5,000,000 are intersected with that range and the page says so; if the minimum exceeds the maximum the page shows "Minimum price must not exceed maximum price." and hides the results until the range is fixed (inputs are kept, never swapped). Q9: sales per month for a city and year from every row with a `sale_date`, **at any price**; months outside the data's coverage are marked as such, not as zero. Q10: for a campus area, valid-price sales with price ≤ budget and beds ≥ N; reports the median `miles_to_campus` (missing distances would be left out of the median but kept in the count) and the number of qualifying sales, with a 0.5-mile histogram and a local map. Check with `python3 scripts/validate_official_q7_q10.py`.
 - **Q10 local map:** state and county outlines from us-atlas 3.0.1 (U.S. Census Bureau cartographic boundary files, ISC licence), stored in `vendor/`; the county file loads only when the map nears the screen. No street map, tile service or API key, and no campus landmark markers yet (they will be added only with verified coordinates). Distances are never measured on the map.
+- **Dashboard filters (Round 2A):** one filter panel at the top of the geographic dashboard drives the main map, the four selection KPIs, the city price chart and the price distribution. It never changes Q1–Q10 or E1–E9.
+  - **Basic filters:** campus area, city and state (kept consistent: a city sets its campus; changing the campus clears a city from another campus), sale year (sales without a `sale_date` only match "Any year"), exact bedroom count (every count in the data), and sale price within the valid $10,000–$5,000,000 range.
+  - **Advanced filters (collapsible; a badge counts hidden active filters):**
+    - living area (`living_area_sqft`, log slider, 4–15,658 sq ft);
+    - distance to campus (`miles_to_campus` as recorded, 0.2–15.1 mi);
+    - year built (`year_built`, whole years 1900–2026);
+    - garage, basement and fireplace, each Any / Yes / No / Unknown.
+  - **Range semantics:** all ranges are inclusive and combine with AND. A range left at its full extent is off and keeps sales with no value for that field. A narrowed range keeps only sales with a usable value inside it; for living area, 0 is not usable. A reversed, blank or non-integer (year built) range shows a message and pauses the results; your inputs are kept and never swapped.
+  - **Feature encodings:** `has_garage` is 1/0 with no blanks, so "Unknown" matches no sales. `has_basement` and `has_fireplace` are 1/0/blank, and blank is "Unknown", never "No". `garage_spaces` is not used; 106 valid-price sales have `has_garage` = 0 but some spaces, 14 have `has_garage` = 1 with 0 spaces, and 2,805 have `has_garage` = 1 with spaces blank.
+  - **Unusual values are kept and documented, not removed:** 127 sales with living area 0 and 373 blank (both excluded only when a living-area range is active, and from price per sq ft); 7 positive areas under 400 sq ft (down to 4); 14 above 10,000 sq ft; and 191 homes built in 1900, which may be a placeholder year.
+  - **KPIs:**
+    - matching sales = count;
+    - median sale price;
+    - median price per sq ft = median of each matching sale's price ÷ living area, over sales with living area above 0;
+    - median distance = median `miles_to_campus` over matching sales with a distance.
+
+    With no matches, the count reads 0 and the medians read "Unavailable".
+  - **Check:** `python3 scripts/validate_dashboard_filters.py`.
 - **Exploratory E1–E9 only:** groups with fewer than 10 sales are shown faded and never chosen as an answer. This rule does not apply to Q1–Q10.
 - **Days on market** = `contract_date − list_date`, only on rows with both dates; a blank is never treated as 0.
 - `home_type` is not used. Repeated street addresses are kept (rows are keyed by `listing_id`).
