@@ -16,7 +16,7 @@
   <header class="topbar">
     <a class="brand" href="#top">College-Town Home Sales <span>· Part 2</span></a>
     <nav class="topnav" aria-label="Sections">
-      <a href="#geo">Map</a><a href="#overview">Overview</a>
+      <a href="#geo">Map</a><a href="#overview">Overview</a><a href="#compare">Compare</a>
       <a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a>
       <a href="#questions">Exploratory E1–E9</a><a href="#notes">Data notes</a>
     </nav>
@@ -49,8 +49,14 @@
             <p class="sub">Apply to the map, the selection KPIs, the city price chart and the price distribution. All ranges are inclusive.</p>
           </div>
           <div class="fp-match" aria-live="polite"><span class="fp-match-n" id="fp-match-n">–</span><span class="fp-match-l" id="fp-match-l">matching sales</span></div>
-          <button class="icon-btn" id="fp-reset" type="button">↺ Reset all filters</button>
+          <div class="fp-actions">
+            <button class="icon-btn" id="fp-copy" type="button" aria-describedby="fp-copy-msg"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.5 2.5 0 0 1 3.5 3.5L10.5 8M9 11.5l-1.2 1.2a2.5 2.5 0 0 1-3.5-3.5L5.5 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Copy link</button>
+            <button class="icon-btn" id="fp-reset" type="button">↺ Reset all filters</button>
+          </div>
         </div>
+        <p class="input-msg" id="fp-url-msg" role="status" aria-live="polite"></p>
+        <div class="fp-copy-fallback" id="fp-copy-box" hidden><label for="fp-copy-url">Copy this link:</label><input id="fp-copy-url" type="text" readonly></div>
+        <span class="visually-hidden" id="fp-copy-msg" role="status" aria-live="polite"></span>
         <div class="filters fp-basic" role="group" aria-label="Basic filters">
           <div class="field" id="fld-uni"><label for="sel-uni">Campus area</label><select id="sel-uni"></select></div>
           <div class="field" id="fld-city"><label for="sel-city">City and state</label><select id="sel-city"></select></div>
@@ -134,6 +140,39 @@
         </div>
         <div><div class="table-wrap"><table id="ov-table"></table></div></div>
       </div>
+    </section>
+
+    <!-- 2b. Geographic comparison: two places, same rules, the dashboard's non-geographic filters -->
+    <section class="slide" id="compare" aria-labelledby="cmp-title">
+      <div class="slide-head"><div>
+        <span class="kicker">Geographic comparison</span>
+        <h2 id="cmp-title">Compare two places side by side</h2>
+        <p class="lede">Pick two cities or two campus areas. Both sides use exactly the same rules: valid prices ($10,000–$5,000,000) and the dashboard's <b>non-geographic</b> filters (sale year, bedrooms, price and advanced filters). The campus/city selection in the filter panel is not used here, and this comparison never changes Q1–Q10 or E1–E9.</p>
+      </div></div>
+      <article class="card q-card" id="cmp" aria-labelledby="cmp-title">
+        <div class="filters" role="group" aria-label="Comparison inputs">
+          <div class="field"><span class="flabel" id="cmp-mode-l">Compare</span>
+            <div class="seg" id="cmp-mode" role="group" aria-labelledby="cmp-mode-l"><button type="button" data-v="city" aria-pressed="true">Cities</button><button type="button" data-v="uni" aria-pressed="false">Campus areas</button></div></div>
+          <div class="field"><label for="cmp-a">Place A</label><select id="cmp-a"></select></div>
+          <button class="icon-btn" id="cmp-swap" type="button" aria-label="Swap place A and place B">⇄ Swap</button>
+          <div class="field"><label for="cmp-b">Place B</label><select id="cmp-b"></select></div>
+          <button class="icon-btn reset" id="cmp-reset" type="button">↺ Reset comparison</button>
+        </div>
+        <p class="input-msg" id="cmp-msg" role="status" aria-live="polite"></p>
+        <div class="q-body">
+          <div>
+            <p class="note cmp-scope" id="cmp-scope"></p>
+            <div class="cmp-grid" id="cmp-cards"></div>
+          </div>
+          <div>
+            <h4 class="chart-title">Place A vs place B on each KPI</h4>
+            <div class="legend" id="cmp-legend"></div>
+            <div class="chart" id="cmp-chart"></div>
+            <div class="table-wrap"><table id="cmp-table"></table></div>
+            <p class="note" id="cmp-note"></p>
+          </div>
+        </div>
+      </article>
     </section>
 
     <!-- 3. Official graded questions: always computed from the full dataset, never filtered -->

@@ -217,3 +217,37 @@ The highest and lowest areas are unchanged, but every burden value and the middl
 - Safari, Firefox, touch dragging, screen readers, and the live site.
 - When a campus or city is selected, the zoomed map fills the state in the selection colour behind the dots, which is the existing look. Contrast with the lightest price dots could be improved in a design round.
 - URL sharing is deferred to Round 2B.
+
+## 2026-12-15: Pending items for the design-improvement rounds
+
+Recorded after Round 2A was approved and merged (PR #5, merge commit `735abce`). These are deferred, not fixed.
+
+| # | Item | Where | Detail | Raised |
+|---|---|---|---|---|
+| 1 | Map contrast when zoomed in | Main geographic map (`#map`), light and dark themes | When a campus or city is selected, the selected state fills the zoomed view in the selection colour (`--state-sel`). The lightest price-ramp sale dots then have low contrast against it, so the cheapest sales are hard to see. Possible fixes: a neutral or much lighter fill at high zoom, a thin outline on the sale dots, or a price ramp checked for contrast against the fill in both themes. | Round 2A review |
+| 2 | Campus landmark markers | Q10 local map (`CAMPUS_LANDMARKS` hook in `js/app.js`) | Deferred since Round 1C: add markers only with researched, verified coordinates, never placeholders. | Round 1C approval |
+
+## 2026-12-15: Round 2B — URL sharing, geographic comparison and sortable tables (F5–F7)
+
+| Area | Decision |
+|---|---|
+| URL format | Readable parameters: `campus`, `city`, `year`, `beds`, `price`/`area`/`miles`/`built` as `lo..hi`, and `garage`/`basement`/`fireplace` as `yes`/`no`/`unknown`. Only non-default values are written, so the default page has a clean URL. The URL is updated with `history.replaceState`, which adds no history entries, and the section hash is kept. |
+| Invalid links | Bad values (an unknown campus, `year=abc`, a malformed range and so on) are ignored, the valid ones are applied, and a note lists what was ignored. A city from a different campus wins over the campus, with a note. A reversed range is restored as typed, so the visitor sees the same validation message as in the panel. |
+| Copy link | Uses the clipboard API. If that is blocked, a read-only box shows the URL to copy by hand. A live region announces the result. |
+| Comparison | A new Compare section with Cities or Campus areas, Place A and Place B, Swap and Reset. Both sides use the same rules and the dashboard's non-geographic filters (`DASH.ngRows`); the panel's campus/city selection is deliberately not used. The defaults are the two places with the most valid-price sales. It shows the same four KPI cards per side (A in blue, B in orange), a paired bar chart with each KPI on its own scale, and a table of A, B and B − A. |
+| Sorting | Every analytical table built with `table()` has header buttons that switch between ascending and descending, with ▲/▼/↕ indicators and `aria-sort`. Numbers are parsed from the displayed text ($, %, commas, minus signs). Ordered labels (months, bins, bands) sort by a hidden key, not alphabetically. Missing values ("—", "Unavailable", "no result") always sort last. Total rows stay pinned at the bottom. The chosen sort survives redraws. |
+
+### Issues found and fixed
+
+- On a 390 px phone the comparison chart clipped the "Median miles to campus" label. Below 480 px wide, the labels now sit above the bars.
+- Label columns such as months and price bands would have sorted alphabetically. They now carry a sort key in their real order.
+- My first browser check contained a check that could never fail, and a mislabelled keyboard check. I removed the first and relabelled the second; the real check that official results don't change remains.
+
+### Tested
+
+- See `docs/VALIDATION.md` (Round 2B): 357 new checks plus the 1C (1,820) and 2A (1,211) regressions, all with 0 failures.
+
+### Not tested / known limitations
+
+- Safari, Firefox, touch devices and screen readers.
+- The pending design items above (map contrast when zoomed, campus landmark markers) are still open and were not changed in this round.

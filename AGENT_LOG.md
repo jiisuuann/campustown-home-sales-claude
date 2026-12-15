@@ -1208,6 +1208,41 @@
   - **Layout:** dark-mode and 390 px phone screenshots checked.
   - **Not tested:** Safari, Firefox, touch devices, screen readers and the live site.
 
+## 2026-12-15: Final assignment Round 2B — URL sharing, geographic comparison and sortable tables
+
+- **Asked (round prompt, verbatim):**
+
+  ```text
+  Proceed with Round 2B, implementing required features F5–F7 from the assignment.
+
+  * URL sharing: Serialize all common dashboard filters into the URL, including advanced filters. Restore the same state and results on reload or when opening a shared link. Add a Copy Link button and handle invalid parameters gracefully.
+  * Geographic comparison: Add an independent side-by-side comparison of two cities or two campus areas. Show the existing four KPIs for each, with a clear comparative visualization. Use identical analytical rules and non-geographic filter conditions for both sides.
+  * Sortable tables: Make analytical table headers clickable, supporting ascending and descending sorting, correct numeric ordering, missing-value handling, and accessible sort indicators.
+
+  Reuse existing components and follow the established analytical rules and design language. Preserve Q1–Q10 and all existing functionality.
+  Run focused independent validation and browser checks, append the results to the existing logs, and preserve pending design items.
+  Commit as `feat: add comparison and sharing features`, open a PR, and merge and verify Pages deployment if all checks pass.
+  Proceed directly without a separate planning approval unless a material analytical ambiguity or blocker arises. Report results concisely.
+  ```
+
+- **Decisions made without a separate plan approval (none was a material analytical ambiguity):**
+  - URL parameters are readable, and only non-default filters are written. Invalid values are ignored and listed, and valid ones are still applied.
+  - A link whose city belongs to a different campus uses the city. A reversed range is restored as typed and paused.
+  - The comparison uses only the non-geographic filters, so both sides follow identical rules. It defaults to the two places with the most valid-price sales.
+  - Sorting puts missing values last in both directions, keeps total rows at the bottom, and orders labels such as months and bands by their real order.
+
+- **Produced:**
+  - In `js/app.js`: `kpisOf`, the URL module (`filtersToParams`, `filtersFromParams`, `restoreFromURL`, `copyLink`), the comparison (`CMP`, `renderCompare`, `pairedKpiChart`, `window.compareResults`), and sortable `table()`.
+  - A Compare section and a Copy link button in `index.html`, plus styles in `css/styles.css`.
+  - `scripts/validate_comparison.py`, and README bullets.
+
+- **Checked or changed:**
+  - **pandas vs website:** 8 comparison cases, including two with an empty side, all match.
+  - **Browser:** 29 URL round trips, invalid-link handling, Copy link with and without the clipboard, and sorting across Q1–Q10 and E-tables: 357 checks, 0 failures.
+  - **Regression:** 1C (1,820) and 2A (1,211) checks, 0 failures. Official results unchanged, and the dataset files unchanged by SHA-256.
+  - **Agent mistake caught:** on a phone-width screenshot I saw the comparison chart clipping a KPI label. It was fixed with a stacked layout and rechecked. I also removed a check of my own that could never fail.
+  - **Not tested:** Safari, Firefox, touch devices and screen readers.
+
 Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
 
 Copy this outline for each entry:

@@ -249,12 +249,57 @@
     }
   }
 
-  // Table builder. cols: [{h, r}], rows: [{cells, hl, cls, onClick}]
+  // Table builder. cols: [{h, r}], rows: [{cells, hl, cls, onClick}]. A cell is HTML, or {h: html, v: sort value}.
+  // Every header is a sort button (ascending ⇄ descending). The sort is remembered per table and reapplied when the
+  // table is redrawn. Missing values ("—", "–", "unavailable", "no result", blank) always sort last; a "total" row stays at the bottom.
+  const SORT = {};
   function table(id, caption, cols, rows) {
     const t = $(id);
-    t.innerHTML = `<caption>${esc(caption)}</caption><thead><tr>${cols.map(c => `<th scope="col"${c.r ? ' class="r"' : ""}>${esc(c.h)}</th>`).join("")}</tr></thead>` +
-      `<tbody>${rows.map((row, i) => `<tr data-i="${i}" class="${[row.hl ? "hl" : "", row.onClick ? "clickable" : "", row.cls || ""].join(" ").trim()}">${row.cells.map((v, j) => `<td${cols[j].r ? ' class="r"' : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody>`;
+    t.innerHTML = `<caption>${esc(caption)}</caption><thead><tr>${cols.map((c, j) => `<th scope="col"${c.r ? ' class="r"' : ""}><button type="button" class="th-sort" data-col="${j}">${esc(c.h)}<span class="sort-ind" aria-hidden="true"></span></button></th>`).join("")}</tr></thead>` +
+      `<tbody>${rows.map((row, i) => `<tr data-i="${i}" class="${[row.hl ? "hl" : "", row.onClick ? "clickable" : "", row.cls || ""].join(" ").trim()}">${row.cells.map((v, j) => {
+        const o = v != null && typeof v === "object";
+        return `<td${cols[j].r ? ' class="r"' : ""}${o ? ` data-v="${esc(v.v ?? "")}"` : ""}>${o ? v.h : v}</td>`; }).join("")}</tr>`).join("")}</tbody>`;
     rows.forEach((row, i) => { if (row.onClick) t.querySelector(`tr[data-i="${i}"]`).addEventListener("click", row.onClick); });
+    const st = SORT[id];
+    if (st && (st.col >= cols.length || cols[st.col].h !== st.h)) delete SORT[id];
+    t.querySelectorAll(".th-sort").forEach(b => b.addEventListener("click", () => {
+      const col = +b.dataset.col, cur = SORT[id];
+      SORT[id] = { col, h: cols[col].h, dir: cur && cur.col === col && cur.dir === "asc" ? "desc" : "asc" };
+      applySort(t);
+    }));
+    applySort(t);
+  }
+  const MISSING_CELL = /^(—|–|-|unavailable|no result|n\/a|)$/i;
+  function cellValue(td) {
+    if (!td) return null;
+    if (td.dataset.v !== undefined) { const v = td.dataset.v; return v === "" ? null : isNaN(+v) ? v : +v; }
+    const txt = td.textContent.trim();
+    if (MISSING_CELL.test(txt)) return null;
+    const m = txt.replace(/−/g, "-").replace(/,/g, "").match(/^([+-]?)\$?\s*(\d*\.?\d+)/); // "$1,250", "−4.63%", "+7.55%", "2.5 to under 3.0 mi"
+    return m ? +(m[1] + m[2]) : txt;
+  }
+  function applySort(t) {
+    const st = SORT[t.id], tbody = t.tBodies[0];
+    if (!tbody) return;
+    const all = [...tbody.rows], pinned = all.filter(r => r.classList.contains("total"));
+    let body = all.filter(r => !pinned.includes(r)).sort((a, b) => a.dataset.i - b.dataset.i);
+    if (st) {
+      const vals = body.map(r => cellValue(r.cells[st.col])), numeric = vals.every(v => v == null || typeof v === "number");
+      const order = body.map((r, i) => i).sort((a, b) => {
+        const x = vals[a], y = vals[b];
+        if (x == null || y == null) return (x == null) - (y == null) || a - b; // missing last in both directions
+        const c = numeric ? x - y : String(x).localeCompare(String(y), "en", { numeric: true });
+        return (st.dir === "asc" ? c : -c) || a - b;
+      });
+      body = order.map(i => body[i]);
+    }
+    body.concat(pinned).forEach(r => tbody.appendChild(r));
+    t.querySelectorAll("thead th").forEach((th, j) => {
+      const on = st && st.col === j, b = th.querySelector(".th-sort");
+      if (on) th.setAttribute("aria-sort", st.dir === "asc" ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+      b.querySelector(".sort-ind").textContent = on ? (st.dir === "asc" ? "▲" : "▼") : "↕";
+      b.title = `Sort by ${b.firstChild.textContent} ${on && st.dir === "asc" ? "(descending)" : "(ascending)"}`;
+    });
   }
   const answer = (q, big, say) => { $(q + "-big").innerHTML = big; $(q + "-say").innerHTML = say; };
   const legend = (id, series) => { $(id).innerHTML = series.map(s => `<span><i style="background:var(${s.v})"></i>${esc(s.name)}</span>`).join(""); };
@@ -474,9 +519,13 @@
     $("fp-adv-note").textContent = `Feature values come from has_garage, has_basement and has_fireplace (1 = Yes, 0 = No, blank = Unknown). ` +
       `Unknown valid-price sales: garage ${fmtN(unk("garage"))}, basement ${fmtN(unk("basement"))}, fireplace ${fmtN(unk("fireplace"))}. ` +
       `A range left at its full extent is off and keeps sales with no value for that field; a narrowed range keeps only sales with a usable value inside it (living area must be above 0).`;
-    $("fp-reset").addEventListener("click", () => { Object.assign(FILTERS, defaultFilters()); syncFilterControls(); setSelection(null, null); });
+    $("fp-reset").addEventListener("click", () => { Object.assign(FILTERS, defaultFilters()); $("fp-url-msg").textContent = ""; $("fp-url-msg").classList.remove("error"); syncFilterControls(); setSelection(null, null); });
+    $("fp-copy").addEventListener("click", copyLink);
+    initCompare();
+    restoreFromURL(); // shared link → same filters, selection and results
+    urlReady = true;
     syncFilterControls();
-    setSelection(null, null);
+    setSelection(FILTERS.uni, FILTERS.city);
   }
   function buildRange(k) {
     const R = RANGES[k], el = $("f-" + k), id = "f-" + k, u = R.unit === "$" ? "$" : R.unit;
@@ -559,8 +608,8 @@
     DASH.ngActive = ngParts.length > 0; DASH.ngSummary = ngParts.join(", ");
     DASH.ngRows = DASH.error ? [] : VALID.filter(test);
     DASH.rows = DASH.error ? [] : selectionRows(DASH.ngRows);
-    const rows = DASH.rows, ppsf = rows.filter(r => r.area != null && r.area > 0).map(r => r.price / r.area), mi = rows.filter(r => r.miles != null).map(r => r.miles);
-    DASH.kpi = { n: rows.length, medPrice: median(rows.map(r => r.price)), medPpsf: median(ppsf), nPpsf: ppsf.length, medMiles: median(mi), nMiles: mi.length };
+    const rows = DASH.rows;
+    DASH.kpi = kpisOf(rows);
     // Active-state styling and the advanced-filter badge (still shown when the panel is collapsed).
     const advActive = ["area", "miles", "built"].filter(rangeActive).length + FEATURES.filter(([k]) => F[k] !== "any").length;
     $("fp-adv-count").textContent = advActive ? `${advActive} active` : "";
@@ -586,6 +635,157 @@
     window.dashboardResults = { filters: filtersToObject(), error: DASH.error, n: DASH.kpi.n, median_price: DASH.kpi.medPrice, median_ppsf: DASH.kpi.medPpsf,
       n_ppsf: DASH.kpi.nPpsf, median_miles: DASH.kpi.medMiles, n_miles: DASH.kpi.nMiles, hist_total: DASH.histTotal, map_dots: dotRows.length,
       town_counts: Object.fromEntries(CITIES.map(c => [c.label, c.m])) };
+    writeURL();
+    renderCompare();
+  }
+  // The four dashboard KPIs for any set of matching sales (used by the dashboard and by both comparison sides).
+  function kpisOf(rows) {
+    const ppsf = rows.filter(r => r.area != null && r.area > 0).map(r => r.price / r.area), mi = rows.filter(r => r.miles != null).map(r => r.miles);
+    return { n: rows.length, medPrice: median(rows.map(r => r.price)), medPpsf: median(ppsf), nPpsf: ppsf.length, medMiles: median(mi), nMiles: mi.length };
+  }
+
+  // ---------- URL sharing (Round 2B) ----------
+  // Only settings that differ from the defaults are written, with readable values:
+  // ?campus=…&city=Davis, CA&year=2025&beds=3&price=200000..400000&area=1000..&garage=yes
+  // A range is "min..max" (either side may be blank, as typed). The page hash (#q7 etc.) is kept.
+  const URL_KEYS = ["campus", "city", "year", "beds", "price", "area", "miles", "built", "garage", "basement", "fireplace"];
+  let urlReady = false;
+  function filtersToParams() {
+    const p = new URLSearchParams(), F = FILTERS, D = defaultFilters();
+    if (F.city != null) p.set("city", CITIES[F.city].label); else if (F.uni != null) p.set("campus", UNIS[F.uni].name);
+    if (F.year != null) p.set("year", F.year);
+    if (F.beds != null) p.set("beds", F.beds);
+    ["price", "area", "miles", "built"].forEach(k => { const [lo, hi] = F[k]; if (lo !== D[k][0] || hi !== D[k][1]) p.set(k, `${lo ?? ""}..${hi ?? ""}`); });
+    FEATURES.forEach(([k]) => { if (F[k] !== "any") p.set(k, F[k]); });
+    return p;
+  }
+  const shareURL = () => { const q = filtersToParams().toString(); return location.origin + location.pathname + (q ? "?" + q : "") + location.hash; };
+  function writeURL() {
+    if (!urlReady) return;
+    try { history.replaceState(null, "", shareURL()); } catch (e) { /* history blocked (e.g. file://): sharing still works via Copy link */ }
+  }
+  // Reads the query string. Unrecognised values are ignored (never guessed) and reported back.
+  function filtersFromParams(search) {
+    const p = new URLSearchParams(search), o = {}, bad = [], notes = [];
+    const val = k => p.get(k).trim(), note = (k, v) => bad.push(`${k}="${v}"`);
+    if (p.has("campus")) { const v = val("campus"), u = UNIS.find(d => d.name.toLowerCase() === v.toLowerCase()); if (u) o.uni = u.id; else note("campus", v); }
+    if (p.has("city")) {
+      const v = val("city"), c = CITIES.find(d => d.label.toLowerCase() === v.toLowerCase());
+      if (!c) note("city", v);
+      else { if (o.uni != null && o.uni !== c.uni) notes.push(`${c.label} belongs to the ${UNIS[c.uni].name} area, so that campus area was used`); o.city = c.id; o.uni = c.uni; }
+    }
+    const years = new Set(VALID.filter(r => r.year).map(r => r.year)), beds = new Set(VALID.map(r => r.beds));
+    if (p.has("year")) { const v = val("year"); if (/^\d{4}$/.test(v) && years.has(+v)) o.year = +v; else note("year", v); }
+    if (p.has("beds")) { const v = val("beds"); if (/^\d+$/.test(v) && beds.has(+v)) o.beds = +v; else note("beds", v); }
+    ["price", "area", "miles", "built"].forEach(k => {
+      if (!p.has(k)) return;
+      const v = val(k), parts = v.split("..");
+      const num = t => t.trim() === "" ? null : Number(t);
+      if (parts.length !== 2 || parts.some(t => t.trim() !== "" && !isFinite(Number(t)))) { note(k, v); return; }
+      o[k] = parts.map(num);
+    });
+    FEATURES.forEach(([k]) => { if (p.has(k)) { const v = val(k).toLowerCase(); if (FEAT_TEST[v]) o[k] = v; else note(k, val(k)); } });
+    return { o, bad, notes, any: URL_KEYS.some(k => p.has(k)) };
+  }
+  function restoreFromURL() {
+    const { o, bad, notes, any } = filtersFromParams(location.search);
+    Object.assign(FILTERS, defaultFilters(), o);
+    const parts = [];
+    if (bad.length) parts.push(`Some link settings were not recognised and were ignored: ${bad.map(esc).join(", ")}.`);
+    if (notes.length) parts.push(esc(notes.join("; ")) + ".");
+    if (any && !bad.length && !notes.length) parts.push("Filters restored from the link.");
+    $("fp-url-msg").innerHTML = parts.join(" ");
+    $("fp-url-msg").classList.toggle("error", bad.length > 0);
+    window.urlRestore = { applied: o, ignored: bad, notes };
+  }
+  async function copyLink() {
+    const url = shareURL(), msg = $("fp-copy-msg"), box = $("fp-copy-box");
+    try {
+      await navigator.clipboard.writeText(url);
+      box.hidden = true; msg.textContent = "Link copied"; $("fp-url-msg").textContent = "Link copied: it opens the dashboard with these filters."; $("fp-url-msg").classList.remove("error");
+    } catch (e) { // clipboard unavailable or blocked: show the link to copy by hand
+      box.hidden = false; $("fp-copy-url").value = url; $("fp-copy-url").select(); msg.textContent = "Copy the link from the box";
+    }
+  }
+
+  // ---------- Geographic comparison (Round 2B) ----------
+  // Two cities or two campus areas, each computed with kpisOf() from the same non-geographic filtered set (DASH.ngRows).
+  const CMP = { mode: "city", a: null, b: null };
+  const cmpPlaces = mode => mode === "city" ? [...CITIES].sort((x, y) => x.label.localeCompare(y.label)).map(c => ({ id: c.id, name: c.label }))
+    : [...UNIS].sort((x, y) => x.name.localeCompare(y.name)).map(u => ({ id: u.id, name: u.name }));
+  function cmpDefaults(mode) {
+    const by = mode === "city" ? [...CITIES].sort((x, y) => y.n - x.n) : [...UNIS].map(u => ({ id: u.id, n: VALID.filter(r => r.uni === u.id).length })).sort((x, y) => y.n - x.n);
+    return [by[0].id, by[1].id]; // the two places with the most valid-price sales
+  }
+  function initCompare() {
+    const fill = () => {
+      const opts = cmpPlaces(CMP.mode).map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("");
+      $("cmp-a").innerHTML = opts; $("cmp-b").innerHTML = opts; $("cmp-a").value = CMP.a; $("cmp-b").value = CMP.b; setSeg("cmp-mode", CMP.mode);
+    };
+    const setMode = m => { CMP.mode = m; [CMP.a, CMP.b] = cmpDefaults(m); fill(); renderCompare(); };
+    $("cmp-mode").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { if (b.dataset.v !== CMP.mode) setMode(b.dataset.v); }));
+    $("cmp-a").addEventListener("change", e => { CMP.a = +e.target.value; renderCompare(); });
+    $("cmp-b").addEventListener("change", e => { CMP.b = +e.target.value; renderCompare(); });
+    $("cmp-swap").addEventListener("click", () => { [CMP.a, CMP.b] = [CMP.b, CMP.a]; fill(); renderCompare(); });
+    $("cmp-reset").addEventListener("click", () => setMode("city"));
+    [CMP.a, CMP.b] = cmpDefaults("city"); fill();
+    CMP.ready = true;
+  }
+  function renderCompare() {
+    if (!CMP.ready) return;
+    const name = id => CMP.mode === "city" ? CITIES[id].label : UNIS[id].name;
+    const pick = id => DASH.ngRows.filter(r => CMP.mode === "city" ? r.city === id : r.uni === id);
+    const scope = DASH.ngActive ? `Filters applied to both sides: ${DASH.ngSummary}.` : "No non-geographic filters are active: both sides use all their valid-price sales.";
+    $("cmp-scope").textContent = scope + " Change them in the dashboard filter panel.";
+    const msg = $("cmp-msg");
+    msg.classList.toggle("error", !!DASH.error);
+    msg.textContent = DASH.error ? "The dashboard filter inputs are invalid, so the comparison is paused. Fix them in the filter panel." : CMP.a === CMP.b ? "Place A and place B are the same; pick two different places to compare." : "";
+    if (DASH.error) {
+      $("cmp-cards").innerHTML = ""; emptyState("cmp-chart", "Paused until the dashboard filter inputs are valid."); $("cmp-table").innerHTML = ""; $("cmp-legend").innerHTML = ""; $("cmp-note").textContent = "";
+      window.compareResults = { mode: CMP.mode, error: DASH.error };
+      return;
+    }
+    const sides = [CMP.a, CMP.b].map(id => ({ id, name: name(id), k: kpisOf(pick(id)) }));
+    const NA = `<span class="na">Unavailable</span>`, fmtMiK = v => v == null ? NA : (+v.toFixed(2)) + " mi";
+    const KP = [
+      { key: "n", label: "Matching sales", fmt: v => fmtN(v), foot: k => "valid-price sales matching the filters", diff: (a, b) => (b - a >= 0 ? "+" : "−") + fmtN(Math.abs(b - a)) },
+      { key: "medPrice", label: "Median sale price", fmt: v => v == null ? NA : fmt$(v), foot: k => `from ${fmtN(k.n)} sales`, diff: (a, b) => (b - a >= 0 ? "+" : "−") + fmt$(Math.abs(b - a)) },
+      { key: "medPpsf", label: "Median price / sq ft", fmt: v => v == null ? NA : fmt$(v), foot: k => `from ${fmtN(k.nPpsf)} sales with living area > 0`, diff: (a, b) => (b - a >= 0 ? "+" : "−") + fmt$(Math.abs(b - a)) },
+      { key: "medMiles", label: "Median miles to campus", fmt: fmtMiK, foot: k => `from ${fmtN(k.nMiles)} sales with a distance`, diff: (a, b) => (b - a >= 0 ? "+" : "−") + (+Math.abs(b - a).toFixed(2)) + " mi" }
+    ];
+    const kpi = (l, v, f) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="foot">${f}</div></div>`;
+    $("cmp-cards").innerHTML = sides.map((sd, i) => `<div class="cmp-side cmp-${i ? "b" : "a"}"><div class="cmp-head"><i aria-hidden="true"></i><span>Place ${i ? "B" : "A"}</span><b>${esc(sd.name)}</b></div>` +
+      `<div class="kpis">${KP.map(m => kpi(m.label, m.fmt(sd.k[m.key]), m.foot(sd.k))).join("")}</div></div>`).join("");
+    legend("cmp-legend", [{ name: "A: " + sides[0].name, v: "--series-1" }, { name: "B: " + sides[1].name, v: "--series-2" }]);
+    pairedKpiChart($("cmp-chart"), KP, sides);
+    const pct = (a, b) => a ? ` (${(b - a >= 0 ? "+" : "−") + Math.abs((b - a) / a * 100).toFixed(1)}%)` : "";
+    table("cmp-table", `Four KPIs, ${sides[0].name} (A) vs ${sides[1].name} (B)`, [{ h: "KPI" }, { h: "A", r: 1 }, { h: "B", r: 1 }, { h: "B − A", r: 1 }],
+      KP.map((m, i) => { const a = sides[0].k[m.key], b = sides[1].k[m.key];
+        return { cells: [{ h: m.label, v: i }, m.fmt(a), m.fmt(b), a == null || b == null ? "Unavailable" : m.diff(a, b) + (m.key === "medMiles" ? "" : pct(a, b))] }; }));
+    $("cmp-note").textContent = "Each KPI uses the same definitions as the dashboard: the median price per sq ft is the median of each sale's price ÷ living area (living area above 0), and distance is the recorded miles_to_campus. A side with no matching sales shows 0 and Unavailable, never $0. Each bar pair has its own scale.";
+    window.compareResults = { mode: CMP.mode, a: sides[0].name, b: sides[1].name,
+      sides: sides.map(sd => ({ name: sd.name, n: sd.k.n, median_price: sd.k.medPrice, median_ppsf: sd.k.medPpsf, n_ppsf: sd.k.nPpsf, median_miles: sd.k.medMiles, n_miles: sd.k.nMiles })) };
+  }
+  // Four small paired-bar panels (one per KPI, each on its own zero-based scale) for place A and place B.
+  function pairedKpiChart(el, KP, sides) {
+    const W = widthOf(el), stacked = W < 480; // narrow screens: KPI name above its bars instead of beside them
+    const rowH = stacked ? 80 : 64, labelW = stacked ? 0 : Math.min(150, W * 0.36), right = 92, top = stacked ? 18 : 8, H = KP.length * rowH + 6;
+    const svg = newSvg(el, W, H, `Paired bars comparing ${sides[0].name} and ${sides[1].name} on four KPIs`);
+    const plain = { n: v => fmtN(v), medPrice: v => fmt$(v), medPpsf: v => fmt$(v), medMiles: v => (+v.toFixed(2)) + " mi" };
+    KP.forEach((m, i) => {
+      const g = svg.append("g").attr("transform", `translate(0,${i * rowH + 4})`), vals = sides.map(sd => sd.k[m.key]);
+      const x = d3.scaleLinear().domain([0, d3.max(vals.filter(v => v != null)) || 1]).range([labelW, W - right]);
+      g.append("text").attr("class", "cat-label").attr("x", stacked ? 0 : labelW - 8).attr("y", stacked ? 8 : rowH / 2 - 4).attr("text-anchor", stacked ? "start" : "end").text(m.label);
+      g.append("line").attr("class", "zero-line").attr("x1", labelW).attr("x2", labelW).attr("y1", top - 2).attr("y2", top + 42);
+      sides.forEach((sd, j) => {
+        const v = vals[j], y = top + j * 22;
+        if (v == null) { g.append("text").attr("class", "bar-label").attr("x", labelW + 6).attr("y", y + 9).attr("dy", "0.35em").text(`${j ? "B" : "A"}: Unavailable`); return; }
+        g.append("rect").attr("class", "bar" + (j ? " s2" : "")).attr("x", labelW).attr("y", y).attr("height", 18).attr("rx", 3).attr("width", Math.max(v ? 2 : 0, x(v) - labelW));
+        g.append("text").attr("class", "bar-label").attr("x", x(v) + 5).attr("y", y + 9).attr("dy", "0.35em").text(`${j ? "B" : "A"} ${plain[m.key](v)}`);
+      });
+      attachTip(g.append("rect").attr("class", "hit").attr("width", W).attr("height", rowH),
+        () => `<b>${m.label}</b><br>A ${esc(sides[0].name)}: ${vals[0] == null ? "Unavailable" : plain[m.key](vals[0])}<br>B ${esc(sides[1].name)}: ${vals[1] == null ? "Unavailable" : plain[m.key](vals[1])}`);
+    });
   }
 
   // ---------- Basic dashboard: price distribution ----------
@@ -658,7 +858,7 @@
       q.render();
     });
   }
-  function renderAllCharts() { renderCityChart(); renderOverview(); renderOfficial(); renderInteractive(); Object.values(Q).forEach(q => q.render()); }
+  function renderAllCharts() { renderCityChart(); renderOverview(); renderCompare(); renderOfficial(); renderInteractive(); Object.values(Q).forEach(q => q.render()); }
   const byCity = rows => d3.group(rows, r => r.city);
   const cityFilter = id => { const v = $(id).value; return v === "" ? null : +v; };
 
@@ -697,7 +897,7 @@
       `Around ${esc(UNIS[u].name)} (${fmtN(rows.length)} sales, overall median ${fmt$(median(rows.map(r => r.price)))}), the lowest median is ${loB.label} at ${fmt$(loB.value)}, ${fmt$(hiB.value - loB.value)} below the highest band.`);
     vBar($("e2-chart"), items, { fmt: fmtK, aria: `Median sale price by distance band, ${UNIS[u].name}` });
     table("e2-table", `${UNIS[u].name}: median price by distance`, [{ h: "Distance" }, { h: "Sales", r: 1 }, { h: "Median price", r: 1 }],
-      items.map(d => ({ hl: d.hl, cls: d.faded ? "muted" : "", cells: [d.label, fmtN(d.n), d.n ? fmt$(d.value) : "—"] })));
+      items.map((d, i) => ({ hl: d.hl, cls: d.faded ? "muted" : "", cells: [{ h: d.label, v: i }, fmtN(d.n), d.n ? fmt$(d.value) : "—"] })));
   }
 
   // E3 (exploratory): lowest-median city for a bedroom count.
@@ -767,7 +967,7 @@
     lineChart($("e5-chart"), pts, { aria: `Median sale price by ${g}, ${name}` });
     $("e5-note").textContent = `Hollow points are partial periods: the data covers sales closed ${RANGE.min} to ${RANGE.max}. Prices are not adjusted for inflation or for changes in which homes sold.`;
     table("e5-table", `Median sale price by ${g}, ${name}`, [{ h: g === "year" ? "Year" : "Quarter" }, { h: "Sales", r: 1 }, { h: "Median price", r: 1 }],
-      pts.map(d => ({ cls: d.partial || d.n < MIN_GROUP ? "muted" : "", cells: [d.label + (d.partial ? " (partial)" : ""), fmtN(d.n), fmt$(d.value)] })));
+      pts.map((d, i) => ({ cls: d.partial || d.n < MIN_GROUP ? "muted" : "", cells: [{ h: d.label + (d.partial ? " (partial)" : ""), v: i }, fmtN(d.n), fmt$(d.value)] })));
   }
 
   // E6 (exploratory): mean vs median for a city and/or price range.
@@ -793,7 +993,7 @@
     pairBar($("e6-chart"), groups.filter(d => d.a != null), [{ cls: "" }, { cls: "s2" }], { aria: `Mean and median sale price by city, prices ${range}` });
     const all = stat(inRange);
     table("e6-table", `Mean vs median, prices ${range} (largest gap first)`, [{ h: "City" }, { h: "Sales", r: 1 }, { h: "Mean", r: 1 }, { h: "Median", r: 1 }, { h: "Gap", r: 1 }],
-      [{ hl: city == null, cells: ["<b>All cities</b>", fmtN(all.n), fmt$(all.mean), fmt$(all.med), all.n ? signPct((all.mean - all.med) / all.med) : "—"] }]
+      [{ hl: city == null, cls: "total", cells: ["<b>All cities</b>", fmtN(all.n), fmt$(all.mean), fmt$(all.med), all.n ? signPct((all.mean - all.med) / all.med) : "—"] }]
         .concat(rowsC.map(d => ({ hl: d.c.id === city, cells: [esc(d.c.label), fmtN(d.n), fmt$(d.mean), fmt$(d.med), signPct((d.mean - d.med) / d.med)] }))));
   }
 
@@ -822,7 +1022,7 @@
     const cell = d => [fmt$(d.w), fmtN(d.nw), fmt$(d.wo), fmtN(d.nwo), d.w != null && d.wo != null ? signPct((d.w - d.wo) / d.wo) : "—", fmtN(d.nr)];
     table("e7-table", `Median price with vs without ${fname} (largest difference first)`,
       [{ h: "City" }, { h: "With", r: 1 }, { h: "n", r: 1 }, { h: "Without", r: 1 }, { h: "n", r: 1 }, { h: "Diff.", r: 1 }, { h: "Not reported", r: 1 }],
-      [{ hl: city == null, cells: ["<b>All cities</b>", ...cell(all)] }]
+      [{ hl: city == null, cls: "total", cells: ["<b>All cities</b>", ...cell(all)] }]
         .concat(comparable.map(d => ({ hl: d.c.id === city, cells: [esc(d.c.label), ...cell(d)] })))
         .concat(rowsC.filter(d => !comparable.includes(d)).map(d => ({ hl: d.c.id === city, cls: "muted", cells: [esc(d.c.label) + " (too few)", ...cell(d)] }))));
     $("e7-note").textContent = `"Not reported" sales (blank ${f} field) are left out of both groups. Cities need ${MIN_GROUP}+ sales on each side to be charted. A difference is not proof the feature causes it: homes with ${fname} also tend to differ in size, age and location.`;
@@ -849,7 +1049,7 @@
     items.forEach(d => { d.tip = `<b>Built ${d.label}</b><br>Median ${d.n ? fmt$(d.value) : "—"}<br>${fmtN(d.n)} sales${d.n ? " · median " + fmtN(Math.round(d.area)) + " sq ft" : ""}`; });
     vBar($("e8-chart"), items, { fmt: fmtK, aria: `Median price by construction-year group, ${range}, ${name}` });
     table("e8-table", `Homes of ${range}, ${name}`, [{ h: "Built" }, { h: "Sales", r: 1 }, { h: "Median price", r: 1 }, { h: "Median sq ft", r: 1 }],
-      items.map(d => ({ hl: d.hl, cls: d.faded ? "muted" : "", cells: [d.label, fmtN(d.n), d.n ? fmt$(d.value) : "—", d.n ? fmtN(Math.round(d.area)) : "—"] })));
+      items.map((d, i) => ({ hl: d.hl, cls: d.faded ? "muted" : "", cells: [{ h: d.label, v: i }, fmtN(d.n), d.n ? fmt$(d.value) : "—", d.n ? fmtN(Math.round(d.area)) : "—"] })));
   }
 
   // E9 (exploratory): busiest sales month for a city and year.
@@ -873,7 +1073,7 @@
     const uncovered = items.filter(d => !d.covered).length;
     $("e9-note").textContent = `Months are by closing date (sale_date). ${uncovered ? `${uncovered} month${uncovered > 1 ? "s" : ""} of ${year} fall outside the data (sales closed ${RANGE.min} to ${RANGE.max}), so ${year} is a partial year. ` : ""}`;
     table("e9-table", `Sales by month, ${name}, ${year}`, [{ h: "Month" }, { h: "Sales", r: 1 }, { h: "Share of year", r: 1 }],
-      items.map(d => ({ hl: d.hl, cls: d.covered ? "" : "muted", cells: [d.full + (d.partial ? " (partial)" : d.covered ? "" : " (no data)"), d.covered ? fmtN(d.value) : "—", d.covered && rows.length ? fmtPct(d.value / rows.length) : "—"] })));
+      items.map((d, i) => ({ hl: d.hl, cls: d.covered ? "" : "muted", cells: [{ h: d.full + (d.partial ? " (partial)" : d.covered ? "" : " (no data)"), v: i }, d.covered ? fmtN(d.value) : "—", d.covered && rows.length ? fmtPct(d.value / rows.length) : "—"] })));
   }
 
   // ---------- Official graded questions Q1–Q3 ----------
@@ -1463,7 +1663,7 @@
     $("q9-note").textContent = `Every sale with a sale date is counted, with no price restriction. The data runs from ${longDate(RANGE.min)} to ${longDate(RANGE.max)}, so ${RANGE.min.slice(0, 4)} and ${RANGE.max.slice(0, 4)} are partial years: months outside that window are shaded and marked "outside coverage" (no data, not zero sales), and the first and last months are only partly covered. A covered month with no sales shows 0.`;
     table("q9-table", `Sales per month, ${label}, ${year}`, [{ h: "Month" }, { h: "Sales", r: 1 }, { h: "Status" }],
       months.map(d => ({ hl: busiest.includes(d.m), cls: d.covered ? "" : "muted",
-        cells: [MONTHS[d.m - 1], d.covered ? fmtN(d.n) : "–", !d.covered ? "Outside data coverage" : busiest.includes(d.m) ? "Busiest" + (d.partial ? " (partial month)" : "") : d.partial ? "Partial month" : ""] })));
+        cells: [{ h: MONTHS[d.m - 1], v: d.m }, d.covered ? fmtN(d.n) : "–", !d.covered ? "Outside data coverage" : busiest.includes(d.m) ? "Busiest" + (d.partial ? " (partial month)" : "") : d.partial ? "Partial month" : ""] })));
   }
   // Monthly line, zero-based y. pts: {label, value, covered, partial, hl, tip}
   function monthLine(el, pts, aria) {

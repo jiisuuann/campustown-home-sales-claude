@@ -429,3 +429,66 @@ For each range, all 18 cities × (n, median DOM, missing-date count, rank) match
 **Not tested:**
 - Safari, Firefox, real touch devices (dragging slider handles by touch), screen readers, and the live site.
 - Every possible combination of filters; the 29 above are a deliberate sample.
+
+## Round 2B — 2026-12-15: URL sharing, geographic comparison and sortable tables
+
+**Method:** `scripts/validate_comparison.py` (pandas, independent of the website) recomputes the four KPIs for 8 comparison cases. It reuses the 2A filter rules from `validate_dashboard_filters.py`: valid price $10,000–$5,000,000, a narrowed range needs a usable value, living area must be above 0 for price per sq ft, and blank features count as Unknown. A Playwright script then drives the page in Chromium and compares the page's `window.compareResults` with the pandas output (relative tolerance 1e-6).
+
+**Comparison vs pandas (all values match):**
+
+| Mode | Filters | Side | n | Median price | Median $/sq ft (n) | Median miles |
+|---|---|---|---|---|---|---|
+| city | none | Champaign, IL | 2,285 | $240,000 | $149.68 (2,275) | 3 |
+| city | none | Urbana, IL | 1,131 | $229,900 | $144.35 (1,128) | 2.2 |
+| city | year=2025, beds=3 | Davis, CA | 153 | $785,000 | $507.25 (153) | 2 |
+| city | year=2025, beds=3 | Pittsboro, NC | 14 | $720,000 | $277.06 (12) | 8.25 |
+| city | price=300000–600000, basement=unknown | Ann Arbor, MI | 1,004 | $462,750 | $264.32 (999) | 2.4 |
+| city | price=300000–600000, basement=unknown | Madison, WI | 355 | $385,000 | $252.77 (355) | 4.1 |
+| city | beds=6, fireplace=yes | Savoy, IL | 3 | $605,000 | $235.87 (3) | 4.6 |
+| city | beds=6, fireplace=yes | Newberry, FL | 0 | Unavailable | Unavailable (0) | Unavailable |
+| uni | none | University of Florida | 5,619 | $355,000 | $203.32 (5,613) | 4.4 |
+| uni | none | University of Georgia | 2,805 | $370,000 | $196.82 (2,353) | 3.7 |
+| uni | area=1000–2000, built=1960–2000, garage=yes | Purdue University | 876 | $256,000 | $175.73 (876) | 3.8 |
+| uni | area=1000–2000, built=1960–2000, garage=yes | The University of Iowa | 333 | $262,500 | $164.17 (333) | 2.2 |
+| uni | miles=0.2–2.0, year=2024 | University of Michigan | 304 | $602,500 | $342.27 (303) | 1.4 |
+| uni | miles=0.2–2.0, year=2024 | University of Virginia | 225 | $612,000 | $334.57 (225) | 1.4 |
+| uni | beds=9 | University of California, Davis | 0 | Unavailable | Unavailable (0) | Unavailable |
+| uni | beds=9 | The Pennsylvania State University | 1 | $1,750,000 | $325.88 (1) | 0.7 |
+
+Empty sides (Newberry, UC Davis) show 0 and "Unavailable", never $0.
+
+**Comparison behaviour (all PASS):**
+- The comparison ignores the dashboard's campus/city selection: selecting a different campus on the map leaves both sides unchanged.
+- Swap exchanges A and B. Choosing the same place twice shows a warning.
+- A reversed range in the filter panel pauses the comparison as well.
+- Reset comparison returns to the two cities with the most valid-price sales: Gainesville, FL vs Madison, WI.
+
+**URL sharing (all PASS):**
+- All 29 Round 2A filter combinations survive a round trip: each URL is opened in a fresh page, which restores the same filter state and controls, with KPIs equal to pandas.
+- The default state gives a clean URL with no parameters.
+- A reversed range in a link is restored as typed and paused, with the usual message.
+- Five invalid parameters are ignored and listed in a note, the valid ones are applied, and the URL is rewritten without the bad values.
+- A link whose city belongs to a different campus uses the city and says so.
+- The section hash (for example `#q7`) is kept.
+- Copy link puts the URL on the clipboard. When the clipboard is blocked, a read-only box with the URL appears instead.
+
+**Sortable tables (all PASS):**
+- Every analytical table has header sort buttons with `aria-sort`.
+- Q1 sorts ascending and descending, numerically (not as text) on sales.
+- Q7's "unavailable" row stays last in both directions.
+- A sort survives a redraw.
+- Q8 cities sort alphabetically and Q9 months chronologically.
+- The Q10 total row stays at the bottom.
+- The Enter key sorts.
+- Sorting never changes `window.officialResults`.
+
+**Regression (all PASS):**
+- `check2b` gave 357 values and checks, 0 failures.
+- The Round 1C Q7–Q10 check gave 1,820, 0 failures.
+- The Round 2A dashboard check gave 1,211, 0 failures.
+- Official Q1–Q10 unchanged. No console errors. No horizontal page scroll at 390 px. The dark theme and phone layout were checked by screenshot.
+- The SHA-256 hashes of all five dataset files are unchanged, and git shows no changes under `data/`.
+
+**Not tested:**
+- Safari, Firefox, touch devices and screen readers. The live site is checked only through the Pages deployment status.
+- Clipboard behaviour in browsers other than Chromium.

@@ -25,7 +25,7 @@ This repository is your starting point for the Home Sales case. It already holds
 | `docs/data_description_sheet.md` | What every column means, and five problems in the data |
 | `AGENTS.md` | Project instructions for your AI coding agent |
 | `AGENT_LOG.md` | Your agent log |
-| `scripts/` | Scripts that make smaller data files for the site, and the pandas checks of the official answers (`validate_official_q1_q3.py`, `_q4_q6.py`, `_q7_q10.py`, `validate_dashboard_filters.py`) |
+| `scripts/` | Scripts that make smaller data files for the site, and the pandas checks of the official answers (`validate_official_q1_q3.py`, `_q4_q6.py`, `_q7_q10.py`, `validate_dashboard_filters.py`, `validate_comparison.py`) |
 | `.github/workflows/pages.yml` | Publishes the site to GitHub Pages each time you push to main. It publishes your files as they are. If you switch to a framework that needs a build step, have your agent update it. |
 
 Don't edit any of the five dataset files. Your site needs only the CSV file. The other formats make it easier to check numbers a second way, for example with a pivot table in Excel or a SQL query on the SQLite file. In SQLite and DuckDB, the table is named `home_sales`.
@@ -66,6 +66,14 @@ https://jiisuuann.github.io/campustown-home-sales-claude/ (after the Part 2 pull
 
     With no matches, the count reads 0 and the medians read "Unavailable".
   - **Check:** `python3 scripts/validate_dashboard_filters.py`.
+- **Shareable links (Round 2B):** the address bar always holds the dashboard filters that differ from the defaults. That includes the advanced filters, for example `?city=Davis, CA&beds=3&area=1000..3000&garage=yes`, with ranges written as `min..max`. Opening the link restores the same filters, selection and results. **Copy link** copies it, and if the clipboard is blocked the page shows the link in a box to copy by hand. Unrecognised values (an unknown city, a bed count not in the data, a malformed range, a feature value other than any/yes/no/unknown) are ignored and listed on the page, never guessed. A city that conflicts with the campus in the link wins, and the page says so. A reversed range is restored as typed and pauses the results, as on the page. The page's `#anchor` is kept.
+- **Geographic comparison (Round 2B):** two cities or two campus areas side by side, each with the four dashboard KPIs, a paired-bar chart (one scale per KPI) and a table with B − A differences. Both sides use identical rules: valid prices plus the dashboard's non-geographic filters. The campus/city selection is not used, and Q1–Q10 and E1–E9 are never affected. A side with no matching sales shows 0 and "Unavailable". Check with `python3 scripts/validate_comparison.py`.
+- **Sortable tables (Round 2B):** every analytical table header is a button that sorts ascending, then descending, and shows its state with `aria-sort` and ▲/▼.
+  - Numbers sort as numbers (including $, %, − and "mi" values).
+  - Missing values ("—", "–", "unavailable", "no result") always go last.
+  - Months, periods, bands and eras sort in their natural order.
+  - Total and "All cities" rows stay at the bottom.
+  - The sort is kept when a table redraws. Sorting only changes the display order, never a result.
 - **Exploratory E1–E9 only:** groups with fewer than 10 sales are shown faded and never chosen as an answer. This rule does not apply to Q1–Q10.
 - **Days on market** = `contract_date − list_date`, only on rows with both dates; a blank is never treated as 0.
 - `home_type` is not used. Repeated street addresses are kept (rows are keyed by `listing_id`).
