@@ -17,7 +17,7 @@
     <a class="brand" href="#top">College-Town Home Sales <span>· Part 2</span></a>
     <nav class="topnav" aria-label="Sections">
       <a href="#geo">Map</a><a href="#overview">Overview</a>
-      <a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a>
+      <a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a>
       <a href="#questions">Exploratory E1–E9</a><a href="#notes">Data notes</a>
     </nav>
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark theme">
@@ -103,8 +103,8 @@
     <section class="slide" id="official" aria-labelledby="off-title">
       <div class="slide-head"><div>
         <span class="kicker">Official graded questions</span>
-        <h2 id="off-title">Official questions Q1–Q6</h2>
-        <p class="lede">These answers always use the full dataset. The map selection and the exploratory filters below do not change them. Every city or campus area is included, no minimum number of sales is applied, and ties are reported.</p>
+        <h2 id="off-title">Official questions Q1–Q10</h2>
+        <p class="lede">Q1–Q6 always use the full dataset: the map selection, the exploratory filters and the Q7–Q10 inputs do not change them. Q7–Q10 respond to their own inputs. Every city or campus area is included, no minimum number of sales is applied, and ties are reported.</p>
       </div></div>
       <h3 class="group-title" id="price-title">Price analysis · Q1–Q3</h3>
       <div class="q-grid" aria-labelledby="price-title">
@@ -163,6 +163,92 @@
           <div class="q-body"><div><div class="answer"><div class="big" id="q6-big"></div><p class="say" id="q6-say"></p></div>
             <h4 class="chart-title" id="q6-ct">Property-tax burden: total annual tax as a % of total sale price, by campus area</h4><div class="chart" id="q6-chart"></div></div>
             <div><div class="table-wrap"><table id="q6-table"></table></div><p class="note" id="q6-note"></p></div></div>
+        </article>
+      </div>
+
+      <h3 class="group-title" id="interactive-title">Interactive analysis · Q7–Q10 (answers follow your inputs)</h3>
+      <p class="group-lede">Each question below has its own controls and reset button. They change only that question; Q1–Q6 above stay fixed.</p>
+      <div class="q-grid" aria-labelledby="interactive-title">
+
+        <article class="card q-card official stack" id="q7" aria-labelledby="q7-t">
+          <div class="q-head"><span class="kicker">Q7 · Official · interactive</span><h3 id="q7-t">For a chosen number of bedrooms, which city has the lowest median sale price?</h3>
+            <p class="sub">Valid prices only ($10,000 to $5,000,000). Homes with <b>exactly</b> the chosen number of bedrooms. All 18 cities are listed; ties are reported.</p></div>
+          <div class="filters" role="group" aria-label="Q7 inputs">
+            <div class="field"><span class="flabel" id="q7-plan-l">Exactly this many bedrooms</span>
+              <div class="plan-picker" id="q7-plans" role="radiogroup" aria-labelledby="q7-plan-l"></div></div>
+            <div class="field"><label for="q7-beds">Any bedroom count in the data</label><select id="q7-beds"></select></div>
+            <button class="icon-btn reset" type="button" id="q7-reset">↺ Reset Q7</button>
+          </div>
+          <p class="plan-caption">Floor-plan icons are simple illustrations of the bedroom count, not real property plans.</p>
+          <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="q7-big"></div><p class="say" id="q7-say"></p></div>
+            <h4 class="chart-title" id="q7-ct"></h4><div class="chart" id="q7-chart"></div></div>
+            <div><div class="table-wrap"><table id="q7-table"></table></div><p class="note" id="q7-note"></p></div></div>
+        </article>
+
+        <article class="card q-card official stack" id="q8" aria-labelledby="q8-t">
+          <div class="q-head"><span class="kicker">Q8 · Official · interactive</span><h3 id="q8-t">For a chosen price range, which city has the shortest median days on market?</h3>
+            <p class="sub">Days on market = <code>contract_date</code> − <code>list_date</code>, only for sales with both dates. Valid prices only; your range is inclusive at both ends.</p></div>
+          <div class="filters" role="group" aria-label="Q8 inputs">
+            <div class="field range-field"><span class="flabel" id="q8-slider-l">Price range (drag either handle)</span>
+              <div class="dual-range" id="q8-slider">
+                <input type="range" id="q8-lo-r" min="0" max="1000" step="1" aria-label="Minimum price slider">
+                <input type="range" id="q8-hi-r" min="0" max="1000" step="1" aria-label="Maximum price slider">
+              </div>
+              <div class="range-ends"><span>$10K</span><span>$5M</span></div></div>
+            <div class="field"><label for="q8-min">Minimum price ($)</label><input id="q8-min" type="number" step="any" inputmode="decimal"></div>
+            <div class="field"><label for="q8-max">Maximum price ($)</label><input id="q8-max" type="number" step="any" inputmode="decimal"></div>
+            <button class="icon-btn reset" type="button" id="q8-reset">↺ Reset Q8</button>
+          </div>
+          <p class="input-msg" id="q8-msg" role="status" aria-live="polite"></p>
+          <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="q8-big"></div><p class="say" id="q8-say"></p></div>
+            <h4 class="chart-title" id="q8-ct">Days on market by city (box plot, shortest median first)</h4>
+            <div class="legend" id="q8-legend"></div><div class="chart" id="q8-chart"></div></div>
+            <div><div class="table-wrap"><table id="q8-table"></table></div><p class="note" id="q8-note"></p></div></div>
+        </article>
+
+        <article class="card q-card official stack" id="q9" aria-labelledby="q9-t">
+          <div class="q-head"><span class="kicker">Q9 · Official · interactive</span><h3 id="q9-t">For a chosen city and year, how many sales were recorded in each month?</h3>
+            <p class="sub">All rows with a sale date, <b>no price restriction</b>. Month and year from <code>sale_date</code>.</p></div>
+          <div class="filters" role="group" aria-label="Q9 inputs">
+            <div class="field"><label for="q9-city">City</label><select id="q9-city"></select></div>
+            <div class="field"><label for="q9-year">Year</label><select id="q9-year"></select></div>
+            <button class="icon-btn reset" type="button" id="q9-reset">↺ Reset Q9</button>
+          </div>
+          <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="q9-big"></div><p class="say" id="q9-say"></p></div>
+            <h4 class="chart-title" id="q9-ct"></h4><div class="legend" id="q9-legend"></div><div class="chart" id="q9-chart"></div></div>
+            <div><div class="table-wrap"><table id="q9-table"></table></div><p class="note" id="q9-note"></p></div></div>
+        </article>
+
+        <article class="card q-card official stack" id="q10" aria-labelledby="q10-t">
+          <div class="q-head"><span class="kicker">Q10 · Official · interactive</span><h3 id="q10-t">Within a budget and a minimum number of bedrooms, how close to campus are the homes that sold?</h3>
+            <p class="sub">Chosen campus area (<code>university</code>), valid prices, sale price ≤ your budget, and <b>at least</b> the chosen number of bedrooms. Distance is the dataset's <code>miles_to_campus</code>.</p></div>
+          <div class="filters" role="group" aria-label="Q10 inputs">
+            <div class="field"><label for="q10-uni">Campus area</label><select id="q10-uni"></select></div>
+            <div class="field range-field"><label for="q10-budget-r">Maximum budget (slider)</label>
+              <div class="single-range"><input type="range" id="q10-budget-r" min="0" max="1000" step="1"></div>
+              <div class="range-ends"><span>$10K</span><span>$5M</span></div></div>
+            <div class="field"><label for="q10-budget">Maximum budget ($)</label><input id="q10-budget" type="number" step="any" inputmode="decimal"></div>
+            <div class="field"><span class="flabel" id="q10-plan-l">At least this many bedrooms</span>
+              <div class="plan-picker min" id="q10-plans" role="radiogroup" aria-labelledby="q10-plan-l"></div></div>
+            <div class="field"><label for="q10-beds">Minimum bedrooms (any count)</label><select id="q10-beds"></select></div>
+            <button class="icon-btn reset" type="button" id="q10-reset">↺ Reset Q10</button>
+          </div>
+          <p class="input-msg" id="q10-msg" role="status" aria-live="polite"></p>
+          <div class="q-body">
+            <div class="answer" aria-live="polite"><div class="big" id="q10-big"></div><p class="say" id="q10-say"></p></div>
+            <div class="kpis" id="q10-kpis"></div>
+            <div class="q10-grid">
+              <div><h4 class="chart-title">Distance to campus of qualifying sales (0.5-mile bins)</h4><div class="chart" id="q10-hist"></div></div>
+              <div><h4 class="chart-title">Where the qualifying sales are</h4>
+                <div class="local-map-wrap">
+                  <svg id="q10-map" role="img" aria-labelledby="q10-map-desc"><desc id="q10-map-desc">Local map of the selected campus area with county and state boundaries; each dot is one sale.</desc></svg>
+                  <button class="icon-btn map-fit" type="button" id="q10-fit">⤢ Fit to selection</button>
+                  <div class="map-empty" id="q10-map-empty" hidden></div>
+                </div>
+                <div class="map-caption local"><span class="legend" id="q10-map-legend"></span><span id="q10-map-note"></span></div></div>
+            </div>
+            <div><div class="table-wrap"><table id="q10-table"></table></div><p class="note" id="q10-note"></p></div>
+          </div>
         </article>
       </div>
     </section>

@@ -138,3 +138,42 @@ The highest and lowest areas are unchanged, but every burden value and the middl
 ### Not tested
 
 - Same gaps as Round 1B: Safari, Firefox, touch devices, screen readers and the live site.
+
+## 2026-12-15: Final assignment Round 1C — official interactive Q7–Q10
+
+**Goal.** Add the four official interactive questions after Q6. Each has its own inputs and reset. Q1–Q6 and E1–E9 must not change.
+
+### What was built
+
+| Part | Choice and reason |
+|---|---|
+| Q7 exact bedrooms | Four floor-plan icon buttons (1–4) in a keyboard radio group, synced with a select listing every bed count in the data (1–16, 30, 31, 34), with no "4+" grouping. Horizontal bars sorted lowest first; tied lowest cities in the accent colour; a table of all 18 cities, where a city without sales reads "unavailable", not $0. |
+| Q8 price range | A logarithmic dual-handle slider ($10K–$5M) plus exact number inputs. The inputs are the source of truth and are never snapped. Amounts outside the valid range are intersected with it, and the page explains this. Per the user's decision, a reversed range is **not** swapped: the page shows "Minimum price must not exceed maximum price.", pauses the results with no stale values, and recovers by itself. Box plots by city reuse the Q5 drawing code (Tukey 1.5 × IQR whiskers), with the axis limit and the count of hidden outliers stated. |
+| Q9 monthly volume | City and year selects. Counts every row with a sale date, at any price. A zero-based line chart with a point for every month; busiest month(s) larger and darker. Months outside the data's coverage are shaded and labelled "Outside data coverage" so they don't read as zero sales; partial first and last months are hollow points. |
+| Q10 budget / beds / campus | Campus select, log budget slider plus an exact input, and "N+" floor-plan icons (dashed outline) plus a select. KPIs for median distance, qualifying count and distance-valid count. A 0.5-mile histogram with fixed bins per campus area, a median line, and a bin table whose total equals the distance-valid count. A local Mercator map auto-fits the qualifying sales, with a fit button and a scale bar. Background: state outlines plus county outlines (lazy-loaded `vendor/us-counties-10m.json`, us-atlas 3.0.1, Census data). No tiles, keys or campus markers (user decision); an empty `CAMPUS_LANDMARKS` hook is left for verified coordinates later. |
+
+### Issues found while building
+
+- **Phone layout:** the first phone screenshot showed the four Q10 bedroom icons wrapping into a 2 × 2 block. They now share one full-width row below 600 px.
+- **Map:** in the Illinois default view no county lines appear, because all qualifying sales sit inside Champaign County. This is correct, not a bug; Chapel Hill (several counties) was used to confirm the outlines draw.
+- **Map fitting:** fitting to the qualifying sales would zoom without limit for a single sale, so the fitted box is at least about 0.03° wide.
+
+### Tested
+
+- **pandas vs website:** 1,820 values and checks across 11 bed counts, 8 price ranges, 7 city/year pairs and 9 campus/budget/bed settings, with 0 mismatches. Details are in `docs/VALIDATION.md`.
+- **Behaviour checks:**
+  - Q8 reversed range, blank inputs, out-of-scope inputs and empty results.
+  - Q10 empty and blank-budget states.
+  - The map updates when inputs change, and the county outlines load.
+  - Floor-plan clicks and arrow keys.
+  - Independent resets.
+- **Regression:**
+  - Q1–Q6 unchanged after all interactions and still equal to pandas.
+  - E1–E9 render.
+  - No duplicate IDs and no console errors.
+  - Dark theme screenshots.
+  - No horizontal page scroll at 390 px.
+
+### Not tested
+
+- Safari, Firefox, real touch devices, screen readers, and the live site (it updates only after the PR is merged).

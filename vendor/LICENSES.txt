@@ -28,7 +28,7 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
-us-atlas 3.0.1 (states-10m.json, from US Census Bureau cartographic boundaries)
+us-atlas 3.0.1 (states-10m.json and counties-10m.json, stored as vendor/us-states-10m.json and vendor/us-counties-10m.json; derived from US Census Bureau cartographic boundary files)
 Copyright 2013-2019 Michael Bostock
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
