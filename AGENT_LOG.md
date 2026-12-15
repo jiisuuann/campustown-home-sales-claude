@@ -423,6 +423,388 @@
   - The highest and lowest areas are the same as before, but all values and the middle ranks changed.
   - Regression checks: Q4–Q5 unchanged and matching, Q1–Q3 234 of 234, and the official answers stay fixed when filters change.
 
+## 2026-12-15: Final assignment Round 1C — official interactive Q7–Q10
+
+- **Asked (round prompt, verbatim):**
+
+  ```text
+  Round 1C — Official Interactive Analysis Q7–Q10
+  Continue developing the existing College-Town Home Sales dashboard.
+  Repository: `jiisuuann/campustown-home-sales-claude`
+  Use the existing session branch, `claude/eager-dirac-vqyqvr`.
+  Before development, synchronize the session branch with the latest remote `main`, including merged PR #3 and the corrected Q6 property-tax burden calculation.
+  Read `AGENTS.md`, `docs/data_description_sheet.md`, and `docs/VALIDATION.md`.
+  1. Objective
+  Implement the remaining four official graded questions, Q7–Q10, according to the final course assignment requirements and the design decisions specified below.
+  Unlike Q1–Q6, these four questions must respond dynamically to visitor-selected inputs.
+  Reuse existing components, analytical functions, styles, and map infrastructure wherever possible. Do not rebuild the website.
+  Preserve:
+
+  * Official Q1–Q6, including the corrected Q6 calculation.
+  * Existing geographic dashboard and map interactions.
+  * Existing exploratory E1–E9 functionality.
+  * Light/dark mode and responsive layout.
+  * Original datasets and all previous development records.
+
+  2. Mandatory Analytical Rules
+  These are official grading requirements, not discretionary design decisions.
+
+  * Valid sale prices: $10,000 to $5,000,000, inclusive.
+  * Q7, Q8, and Q10 use valid-price transactions only.
+  * Q9 uses all rows with a sale date, regardless of sale price.
+  * City means the combination of `city` and `state`.
+  * Campus area means `university`.
+  * Days on market equals `contract_date - list_date`, in days.
+  * Use only rows with both dates when calculating days on market.
+  * Year and month come from `sale_date`.
+  * Never substitute zero for a missing value.
+  * Preserve separate transactions sharing the same street address.
+  * Do not impose arbitrary minimum sample-size thresholds.
+  * Report all ties.
+  * All user-defined ranges and thresholds are inclusive.
+  * Calculate using unrounded values and round only for display.
+
+  Do not substitute a different statistical measure or filtering rule. If any analytical requirement appears ambiguous, raise it before implementation.
+  3. Q7 — Bedrooms and Affordability
+  Official question:
+  For a selected number of bedrooms (exactly that number), which city has the lowest median sale price? Show every city's median sale price and number of sales for that bedroom count.
+  Calculation
+
+  * Filter valid-price transactions by the exact selected bedroom count.
+  * Group by city and state.
+  * Calculate median sale price and qualifying transaction count for every city.
+  * Identify every city tied for the lowest median.
+  * Include all 18 cities in the results table, marking cities with no qualifying transactions as unavailable rather than assigning a zero median.
+
+  Input interface
+  Create a visual bedroom-count selector using simple, architectural floor-plan-inspired icons.
+
+  * Use lightweight inline SVG illustrations.
+  * Show recognizable bedroom compartments and bed symbols.
+  * Provide visual shortcuts for common bedroom counts, such as 1, 2, 3, and 4.
+  * Also provide a synchronized numeric selector covering every bedroom count present in the dataset, including uncommon values.
+  * Clearly indicate the selected option.
+  * Support keyboard interaction and accessible labels.
+  * Do not combine different bedroom counts into a single category such as "4+".
+  * The icons are conceptual illustrations, not actual property floor plans.
+
+  Visualization
+  Use a horizontal bar chart.
+
+  * Rank cities by median sale price, lowest first.
+  * Highlight the lowest-price city or tied cities using the established accent color.
+  * Show formatted median prices and qualifying sales counts through labels or tooltips.
+  * Include a supporting table.
+  * Update the written answer, chart, and table whenever the bedroom count changes.
+
+  4. Q8 — Price Range and Days on Market
+  Official question:
+  For a selected price range, which city has the shortest median days on market? Show every city's median days on market and the number of sales used.
+  Calculation
+
+  * Apply the mandatory valid-price rule.
+  * Apply the visitor-selected minimum and maximum sale prices, inclusive.
+  * Include only transactions with both `contract_date` and `list_date`.
+  * Calculate days on market as the difference between those dates.
+  * Group by city and state.
+  * Calculate median days on market and qualifying transaction count for every city.
+  * Identify every city tied for the shortest median.
+  * Do not exclude small samples from the answer.
+
+  Input interface
+  Provide a synchronized dual-handle price-range slider and two numeric inputs:
+
+  * Minimum price.
+  * Maximum price.
+
+  Requirements:
+
+  * Allow approximate selection using the slider.
+  * Allow arbitrary exact amounts through the numeric inputs.
+  * Do not restrict numeric inputs to preset values or slider increments.
+  * Keep slider handles and numeric inputs synchronized wherever the values are within the slider's domain.
+  * If entered amounts extend beyond the valid-price scope, apply the intersection of the requested range and the mandatory price scope, and explain this clearly.
+  * Handle reversed ranges, invalid inputs, and empty results gracefully.
+  * Provide a reset control.
+
+  Visualization
+  Use horizontal box plots, consistent with the Q5 visualization.
+
+  * Sort cities by median days on market, shortest first.
+  * Show the median, first and third quartiles, and whiskers.
+  * Document the whisker definition.
+  * Highlight the shortest-median city or all tied cities.
+  * Show each city's median days and qualifying transaction count in the supporting table.
+  * If extreme values require a limited chart axis, disclose the displayed axis range and the number of observations outside it.
+  * Never remove extreme observations from the analytical calculation merely to improve chart readability.
+
+  Update the written answer, box plots, and table whenever either price input changes.
+  Note: this price-range slider does not satisfy the separate required-feature criterion for a non-price range slider. That feature will be implemented in a later round.
+  5. Q9 — Monthly Sales Volume
+  Official question:
+  For a selected city and year, how many sales were recorded in each month, January to December? Use all rows with a sale date. Identify the month with the most sales.
+  Calculation
+
+  * Use all transactions with a recorded `sale_date`.
+  * Do not apply the valid-price restriction.
+  * Filter by the selected city and calendar year.
+  * Count transactions for each of the 12 calendar months.
+  * Include months with zero recorded sales.
+  * Identify every month tied for the highest sales count.
+  * If no sales exist for the selected combination, show an explicit empty-result message.
+
+  Input interface
+
+  * City dropdown covering all 18 cities.
+  * Year dropdown covering all available sale years.
+  * Reset control.
+
+  Visualization
+  Use a line chart rather than the previous monthly bar chart.
+
+  * Display January through December in chronological order.
+  * Show a visible data point for each month.
+  * Use a zero-based sales-count axis.
+  * Highlight the busiest month or all tied months.
+  * Provide exact monthly counts in tooltips and the supporting table.
+  * Clearly distinguish months outside the dataset's coverage from months with no recorded transactions.
+  * Explain that 2023 and 2026 have partial-year coverage.
+
+  Reuse the existing E9 analytical and visualization components where appropriate, but ensure the official Q9 uses unrestricted prices.
+  Update the written answer, line chart, and table whenever the city or year changes.
+  6. Q10 — Budget, Bedrooms, and Campus Proximity
+  Official question:
+  For a selected campus area, maximum budget, and minimum number of bedrooms, what is the median distance to campus (`miles_to_campus`), and how many sales meet the conditions?
+  Calculation
+  Include transactions satisfying all of these conditions:
+
+  * The selected campus area, using `university`.
+  * Valid sale price between $10,000 and $5,000,000, inclusive.
+  * Sale price less than or equal to the selected maximum budget.
+  * Bedroom count greater than or equal to the selected minimum number of bedrooms.
+
+  Report:
+
+  * Median `miles_to_campus`.
+  * Total number of qualifying sales.
+
+  If qualifying transactions have missing distance values, exclude those values from the median calculation without incorrectly reducing the total qualifying sales count. Report the distance-valid sample count separately.
+  Input interface
+  Provide:
+
+  * A campus-area dropdown covering all 11 universities.
+  * A maximum-budget slider and synchronized numeric input accepting arbitrary exact amounts.
+  * A minimum-bedroom selector.
+  * A reset control.
+
+  Reuse the floor-plan-inspired bedroom icons from Q7 where appropriate, but make the distinction between an exact bedroom count in Q7 and a minimum bedroom count in Q10 unmistakable.
+  For example, Q10 may display "At least 3 bedrooms" or "3+ bedrooms".
+  Visualization A — Histogram
+  Create a histogram showing the distribution of distances to campus for qualifying transactions.
+
+  * Horizontal axis: miles to campus.
+  * Vertical axis: number of sales.
+  * Add a clearly labeled vertical median reference line.
+  * Display median distance and qualifying sales count as prominent numerical metrics.
+  * Provide exact bin boundaries and counts through tooltips or a supporting table.
+  * Ensure histogram counts reconcile with the number of distance-valid transactions.
+
+  Visualization B — Local geographic map
+  Add a local map showing the geographic distribution of qualifying home sales around the selected campus area.
+
+  * Reuse existing geographic infrastructure and transaction coordinates.
+  * Automatically fit the map to the selected campus area and qualifying transactions.
+  * Show qualifying transaction locations using lightweight, appropriately sized markers or aggregated points when necessary for performance.
+  * Update the map when the campus, budget, or bedroom requirement changes.
+  * Provide a reset or fit-to-selection map control.
+  * Maintain geographic accuracy and readable context.
+  * Use existing geographic assets or appropriately licensed local map data where practical.
+  * Do not introduce paid map services, API-key requirements, or unnecessary external dependencies.
+  * Do not invent campus coordinates, road networks, or geographic boundaries.
+
+  If an accurate campus landmark location is available from the documented campus references, it may be displayed with an appropriate source citation. Otherwise, do not present an estimated city center as the actual campus location.
+  The official median-distance answer must always be computed from the dataset's `miles_to_campus` values, not from distances measured on the map.
+  If a detailed street basemap cannot be implemented reliably within the existing architecture, retain a functional coordinate-based local map with honest geographic context and report the limitation.
+  Empty states
+  When no sales meet the selected conditions:
+
+  * Show zero qualifying sales.
+  * Display the median distance as unavailable, not zero.
+  * Show a friendly empty-state message in the histogram and map.
+
+  7. Integration and User Experience
+
+  * Add official sections Q7–Q10 after Q6.
+  * Group them under a clearly labeled interactive-analysis section.
+  * Update the navigation to include Q7–Q10.
+  * Preserve the separation between official questions and exploratory E1–E9.
+  * Give each official interactive question independent controls and reset behavior.
+  * Do not allow these controls to modify the fixed answers in Q1–Q6.
+  * Maintain consistent chart styling, typography, spacing, color semantics, and numerical formatting.
+  * Ensure all new charts and controls remain readable in both light and dark modes.
+  * Ensure the new sections work on desktop, tablet, and mobile without horizontal page scrolling.
+  * Use accessible labels, focus states, and meaningful tooltips.
+
+  8. Independent Validation
+  Create `scripts/validate_official_q7_q10.py`.
+  The validation must be based directly on the official question definitions above and the original CSV, not copied from the website's JavaScript implementation.
+  Use pandas or SQL to calculate expected answers independently.
+  Validate multiple representative settings for each question, including:
+  Q7:
+
+  * Common and uncommon bedroom counts.
+  * Cities with no qualifying sales.
+  * Small-sample cities and tied results, if present.
+
+  Q8:
+
+  * Common and narrow price ranges.
+  * Arbitrary exact price inputs.
+  * Inclusive boundaries.
+  * Missing dates.
+  * Empty results.
+
+  Q9:
+
+  * Multiple cities and years.
+  * Full and partial years.
+  * All 12 monthly counts.
+  * Unrestricted price scope.
+
+  Q10:
+
+  * Multiple campus areas.
+  * Different budgets and minimum-bedroom requirements.
+  * Inclusive budget and bedroom thresholds.
+  * Missing distances, if present.
+  * Empty results.
+  * Agreement between histogram counts and distance-valid transactions.
+
+  Compare the expected values with the website's dynamically computed results using focused browser checks.
+  Also verify:
+
+  * Q1–Q6 remain unchanged, including the corrected Q6 formula.
+  * The four new questions update when their respective inputs change.
+  * Controls and resets operate independently.
+  * The Q10 map responds to input changes.
+  * The existing exploratory features remain functional.
+  * The mobile layout and dark theme remain usable.
+
+  Do not claim validation that was not actually performed.
+  9. Documentation and Git Workflow
+  Preserve all prior records and append new entries to:
+
+  * `AGENT_LOG.md`
+  * `docs/EXPERIMENT_LOG.md`
+  * `docs/VALIDATION.md`
+
+  Record:
+
+  * This exact prompt.
+  * Design decisions and implementation changes.
+  * Analytical rules.
+  * Expected versus observed results.
+  * Issues encountered and corrections.
+  * Tested and untested functionality.
+
+  Update relevant methodology and README descriptions.
+  Commit using:
+  `feat: implement interactive analysis Q7-Q10`
+  Push to the existing session branch and open a new pull request targeting `main`.
+  Do not merge or delete the branch.
+  10. Scope and Approval
+  This round is limited to official Q7–Q10 and their specified interactive visualizations.
+  Do not begin the remaining general dashboard features, Insights essays, or separate design-polish rounds.
+  First present a concise implementation plan, including your approach to the floor-plan selector, dual-handle slider, and Q10 local map.
+  Wait for my approval before modifying files.
+  ```
+
+- **Agent proposed a plan:**
+  - floor-plan radio icons plus a select of every bed count;
+  - a log dual-handle slider with exact inputs;
+  - a Q9 line chart with coverage shading;
+  - a Q10 histogram plus a local map on vendored outlines;
+  - a new pandas validation script and Playwright checks.
+
+  The plan asked for decisions on three points: reversed Q8 ranges, the map background, and campus markers.
+
+- **Approved with decisions (verbatim):**
+
+  ```text
+  Approved. Proceed with Round 1C according to your proposed implementation plan, with the following decisions and refinements.
+  1. Q8 — Invalid Price Range
+  Do not automatically swap the minimum and maximum prices.
+  When the minimum price exceeds the maximum price:
+
+  * Preserve the user's original inputs.
+  * Display a clear validation message: "Minimum price must not exceed maximum price."
+  * Suspend the analytical results until the user corrects the range.
+  * Do not display misleading results from a previous valid selection.
+  * Automatically update the analysis once the range becomes valid again.
+
+  Keep the logarithmic dual-handle slider and synchronized exact numeric inputs as proposed.
+  2. Q10 — Local Map Background
+  Use county outlines in addition to state boundaries to provide more meaningful geographic context.
+
+  * Use the openly licensed geographic boundary dataset you identified.
+  * Store the required assets locally in the repository rather than relying on external map services.
+  * Load county boundary data only when necessary to minimize initial loading time.
+  * Use subtle county boundaries that do not compete visually with transaction markers.
+  * Preserve the proposed distance scale bar, qualifying transaction dots, muted contextual dots, automatic map fitting, and fit-to-selection control.
+  * Ensure readability in both light and dark modes.
+  * Document the geographic data source and license.
+
+  Do not introduce a street map or external tile service in this round.
+  3. Q10 — Campus Landmark Markers
+  Do not add campus landmark markers in this round.
+  We will research and verify the actual campus landmark coordinates during a later design improvement round.
+  Keep the map architecture flexible enough to support those markers later. Do not use estimated or invented campus coordinates as placeholders.
+  4. Analytical and Validation Requirements
+  All other aspects of your proposed plan are approved.
+  In particular:
+
+  * Preserve the exact official calculation rules for Q7–Q10.
+  * Include uncommon bedroom counts without imposing a minimum sample-size threshold.
+  * Use unrestricted sale prices for Q9.
+  * Report all ties and handle empty results explicitly.
+  * Ensure Q1–Q6 remain unchanged.
+  * Complete the independent pandas validation and targeted browser checks as proposed.
+  * Preserve all existing functionality and development history.
+
+  Append this approval and the design decisions to the existing development logs.
+  Commit using:
+  `feat: implement interactive analysis Q7-Q10`
+  Push the existing session branch and open a new pull request targeting `main`.
+  Do not merge, delete the branch, or begin the next development round.
+  Proceed with implementation.
+  ```
+
+- **Design decisions recorded:**
+  1. **Q8 reversed range:** never swapped. The inputs are kept, the page shows exactly "Minimum price must not exceed maximum price.", the results are paused with no stale values, and they update automatically once the range is valid.
+  2. **Q10 map background:** state outlines plus subtle dashed county outlines from us-atlas 3.0.1 (U.S. Census Bureau cartographic boundary files, ISC licence), stored as `vendor/us-counties-10m.json`. The file is fetched only when the map nears the screen. No street map, tiles or API keys.
+  3. **Q10 landmarks:** none this round. An empty `CAMPUS_LANDMARKS` object in `js/app.js` marks where verified coordinates can be added later. There are no placeholder coordinates.
+  4. **Q10 distance:** the median always comes from `miles_to_campus`; the map is for orientation only.
+
+- **Agent produced:**
+  - `index.html`: an "Interactive analysis · Q7–Q10" group after Q6 with four cards, each with its own controls and reset; nav links Q7–Q10; and an updated intro saying Q1–Q6 stay fixed.
+  - `css/styles.css`: floor-plan buttons with selected, focus and "N+" dashed states; a dual-range slider; input messages; empty states; Q9 coverage bands; and the Q10 grid, map and legend, for both themes and phone widths.
+  - `js/app.js`: `initInteractive`, `renderQ7`–`renderQ10`, `boxStats`, `monthLine`, `milesHist`, and the local map (`renderLocalMap`, `loadCounties`, a scale bar, fit-to-selection). `boxPlot` takes optional aria-label and label-width arguments; Q5's output is unchanged. `window.officialResults.q7`–`q10` hold the current unrounded results.
+  - `vendor/us-counties-10m.json` and an updated `vendor/LICENSES.txt`.
+  - `scripts/validate_official_q7_q10.py`.
+  - Appended sections in `docs/VALIDATION.md` and `docs/EXPERIMENT_LOG.md`, and Q7–Q10 notes in the README and on the page.
+
+- **Checked or changed:**
+  - **pandas vs website:** 1,820 values and checks across 35 input settings, with 0 mismatches.
+  - **Default answers:**
+    - Q7 (3 beds): Champaign, IL, $215,000.
+    - Q8 ($200,000–$400,000): three-way tie at 6 days for Champaign, Madison and Savoy.
+    - Q9 (Gainesville 2025): June, 223 sales.
+    - Q10 (Illinois, ≤ $400,000, 3+ beds): 2,601 sales, median 2.8 mi.
+  - **Behaviour:** reversed and blank Q8 inputs, the Q10 empty states, independent resets, keyboard use of the icons, map updates and the county outlines all behave as specified.
+  - **Regression:** Q1–Q6 are byte-identical after every interaction and still match pandas; E1–E9 render; there are no console errors.
+  - **Phone layout:** a screenshot showed the Q10 bedroom icons wrapping 2 × 2, which was fixed to a single row.
+  - **Not tested:** Safari, Firefox, touch devices, screen readers and the live site.
+
 Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
 
 Copy this outline for each entry:

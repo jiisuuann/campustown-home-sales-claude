@@ -226,3 +226,118 @@ Ties: none. All 11 burdens are distinct.
 | 9 | The University of North Carolina at Chapel Hill | 2,921 / 2,921 | $18,572,061.00 / $18,572,061.00 | $2,380,212,954 / $2,380,212,954 | 0.780269 | 0.780269 | 54 / 0 / 27 | PASS |
 | 10 | University of Virginia | 2,710 / 2,710 | $15,771,539.00 / $15,771,539.00 | $2,054,803,788 / $2,054,803,788 | 0.767545 | 0.767545 | 44 / 0 / 5 | PASS |
 | 11 | Purdue University | 4,405 / 4,405 | $8,969,536.00 / $8,969,536.00 | $1,423,523,850 / $1,423,523,850 | 0.630094 | 0.630094 | 192 / 7 / 8 | PASS |
+
+## Round 1C — 2026-12-15: official interactive questions Q7–Q10
+
+**Method.** `scripts/validate_official_q7_q10.py` was written from the assignment's definitions, not from `js/app.js`. It uses pandas on the original CSV, reading `zipcode`, `county_fips` and `parcel_number` as text. For every setting listed below, it writes each unrounded value to JSON. A Playwright script (Chromium) then sets the same inputs through the page's own controls and reads `window.officialResults.q7`–`q10`. It compares every value with a relative tolerance of 1e-6, and checks the tables, chart points and map dots on the page.
+
+**Rules checked.**
+- Valid price is $10,000–$5,000,000 inclusive; Q7, Q8 and Q10 use valid prices only.
+- Q9 counts every row with a `sale_date`, at any price.
+- City = `city` + `state`; campus area = `university`.
+- Days on market = `contract_date − list_date`, using only rows with both dates.
+- Year and month come from `sale_date`.
+- Missing values are never treated as 0. There is no minimum sample size.
+- Ties use competition ranking on unrounded values. All thresholds are inclusive.
+
+**Result: 1,820 values and checks compared, 0 mismatches.** Expected = pandas; observed = website.
+
+### Q7 — exact bedroom count (11 settings, including uncommon counts)
+
+| Beds | Cities with sales | Lowest median (expected = observed) | n of lowest | Cities shown "unavailable" | Status |
+|---:|---:|---|---:|---:|---|
+| 1 | 15 / 18 | Urbana, IL · $82,500 | 5 | 3 | PASS |
+| 2 | 18 / 18 | Urbana, IL · $135,500 | 152 | 0 | PASS |
+| 3 | 18 / 18 | Champaign, IL · $215,000 | 1106 | 0 | PASS |
+| 4 | 18 / 18 | Urbana, IL · $270,000 | 263 | 0 | PASS |
+| 5 | 18 / 18 | Urbana, IL · $405,000 | 57 | 0 | PASS |
+| 7 | 14 / 18 | Urbana, IL · $325,000 | 3 | 4 | PASS |
+| 9 | 6 / 18 | Urbana, IL · $357,000 | 1 | 12 | PASS |
+| 12 | 3 / 18 | Madison, WI · $779,150 | 2 | 15 | PASS |
+| 16 | 1 / 18 | Lafayette, IN · $260,000 | 1 | 17 | PASS |
+| 30 | 1 / 18 | Ann Arbor, MI · $470,000 | 1 | 17 | PASS |
+| 34 | 1 / 18 | Davis, CA · $1,072,000 | 1 | 17 | PASS |
+
+All 18 cities × 11 settings × (n, median, rank) matched, and the table always had 18 rows. For 9, 12, 16, 30 and 34 bedrooms the lowest median comes from 1–2 sales. The page reports it anyway, since there is no minimum-sample rule, and notes that small samples are unstable.
+
+### Q8 — price range → shortest median days on market (8 ranges)
+
+| Input min – max | Range used | Sales with DOM | Cities with sales | Shortest median (tied cities) | Status |
+|---|---|---:|---:|---|---|
+| $200,000 – $400,000 | $200,000 – $400,000 | 10,913 | 17 | 6 days: Champaign, IL, Madison, WI, Savoy, IL | PASS |
+| $10,000 – $5,000,000 | $10,000 – $5,000,000 | 28,028 | 18 | 7 days: Ann Arbor, MI, Carrboro, NC, Champaign, IL, Charlottesville, VA, Madison, WI | PASS |
+| $250,000.50 – $250,999.25 | $250,000.50 – $250,999.25 | 4 | 3 | 4.50 days: Gainesville, FL | PASS |
+| $345,000 – $345,000 | $345,000 – $345,000 | 144 | 14 | 3.50 days: Iowa City, IA | PASS |
+| $1,000 – $50,000 | $10,000 – $50,000 | 21 | 5 | 6 days: Lafayette, IN | PASS |
+| $4,000,000 – $9,000,000 | $4,000,000 – $5,000,000 | 9 | 3 | 13 days: Charlottesville, VA | PASS |
+| $1 – $5,000 | empty (outside valid prices) | 0 | 0 | no result (empty state shown) | PASS |
+| $1,234,567 – $1,234,568 | $1,234,567 – $1,234,568 | 0 | 0 | no result (empty state shown) | PASS |
+
+For each range, all 18 cities × (n, median DOM, missing-date count, rank) matched. The cases cover:
+- arbitrary exact cents;
+- a single-price range (min = max, inclusive);
+- a minimum below $10,000 and a maximum above $5,000,000, which are intersected and explained;
+- a range wholly below the valid prices;
+- a tiny empty range.
+
+**Behaviour checks (all PASS):**
+- **Reversed range ($500,000 / $300,000):** the page shows exactly "Minimum price must not exceed maximum price." Both inputs are kept as typed and not swapped. The answer reads "Results paused", the chart shows a message, and the table is empty, so no stale results remain. Changing the maximum to $600,000 brings the results back automatically.
+- **Blank input:** results are suspended.
+- **Sliders:** both ends set $10,000 and $5,000,000.
+- **Axis note:** states the axis limit and how many outliers lie beyond it.
+
+### Q9 — monthly sales, all prices (7 city/year settings)
+
+| City | Year | Monthly counts Jan–Dec (expected = observed) | Total | Busiest | Months outside coverage | Status |
+|---|---:|---|---:|---|---:|---|
+| Gainesville, FL | 2025 | 121, 114, 148, 200, 211, 223, 169, 145, 158, 146, 115, 168 | 1,918 | Jun | 0 | PASS |
+| Gainesville, FL | 2023 | 0, 0, 45, 162, 207, 218, 172, 140, 113, 127, 111, 146 | 1,441 | Jun | 2 | PASS |
+| Gainesville, FL | 2026 | 91, 123, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0 | 315 | Feb | 9 | PASS |
+| Davis, CA | 2024 | 14, 18, 30, 23, 42, 32, 32, 32, 22, 20, 16, 14 | 295 | May | 0 | PASS |
+| Savoy, IL | 2023 | 0, 0, 1, 5, 7, 16, 9, 5, 7, 7, 5, 6 | 68 | Jun | 2 | PASS |
+| Pittsboro, NC | 2026 | 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 | 4 | Jan | 9 | PASS |
+| Athens, GA | 2024 | 59, 74, 89, 105, 128, 98, 88, 70, 72, 70, 62, 78 | 993 | May | 0 | PASS |
+
+- Counts, busiest month(s), coverage flags and totals matched.
+- Each chart drew 12 points, and the table marked exactly the uncovered months as "Outside data coverage".
+- The data runs from 2023-03-27 to 2026-03-25. So Jan–Feb 2023 and Apr–Dec 2026 are outside coverage, and Mar 2023 and Mar 2026 are partial months.
+- Q9 uses no price filter. It counts the 71 rows outside the valid price range, which Q7, Q8 and Q10 leave out.
+
+### Q10 — campus + budget + minimum bedrooms (9 settings)
+
+| Campus area | Budget ≤ | Beds ≥ | Qualifying n | With distance | Median miles (exp. = obs.) | Bin total | Status |
+|---|---:|---:|---:|---:|---:|---:|---|
+| University of Illinois Urbana-Champaign | $400,000 | 3 | 2,601 | 2,601 | 2.8 | 2,601 | PASS |
+| University of Florida | $250,000 | 2 | 1,268 | 1,268 | 3.1 | 1,268 | PASS |
+| University of California, Davis | $600,000 | 4 | 11 | 11 | 1.5 | 11 | PASS |
+| The Pennsylvania State University | $330,000 | 3 | 193 | 193 | 2.4 | 193 | PASS |
+| University of Michigan | $5,000,000 | 1 | 3,007 | 3,007 | 2.7 | 3,007 | PASS |
+| Purdue University | $9,999,999 | 5 | 315 | 315 | 4.5 | 315 | PASS |
+| University of Georgia | $9,999 | 1 | 0 | 0 | unavailable | 0 | PASS |
+| University of Virginia | $150,000 | 6 | 0 | 0 | unavailable | 0 | PASS |
+| The University of Iowa | $275,000.75 | 3 | 446 | 446 | 2.0 | 446 | PASS |
+
+- For every setting, all 0.5-mile bin boundaries and counts matched.
+- The bin total equals the distance-valid count, which is also asserted in both the pandas script and the page.
+- The number of qualifying dots on the map equals n.
+- `miles_to_campus` has no missing values in this data, so n and the distance-valid n are always equal here. The code still keeps the two counts separate.
+
+**Behaviour checks (all PASS):**
+- **Empty results** (budget $9,999, or $150,000 with 6+ beds at Virginia): the page shows "No qualifying sales", the median KPI reads "unavailable" (not 0), and the histogram and map show friendly empty messages.
+- **County outlines:** they load lazily and are drawn; Chapel Hill spans several counties.
+- **4+ floor-plan button:** clicking it updates the select and the map.
+- **Blank budget:** results are suspended.
+
+### Integration and regression checks (all PASS)
+
+- **Floor-plan pickers:** clicking an icon updates the select, and the arrow keys move both the selection and the focus. Choosing 31 bedrooms in the select clears the icons.
+- **Independent resets:** resetting Q7 leaves the Q8 and Q9 inputs alone, and the Q8, Q9 and Q10 resets each restore only their own defaults.
+- **Q1–Q6 unchanged:** after every Q7–Q10 interaction above, the Q1–Q6 result objects and the text of their answers and tables were byte-identical to their state before. They also still match pandas: Q1–Q3 on all 234 values, and Q4–Q6 including the corrected Q6.
+- **E1–E9:** all nine exploratory charts still render. There are no duplicate IDs and no console errors.
+- **Dark theme:** screenshots of Q8 and Q10, including the map, were checked.
+- **Phone width (390 px):** no horizontal page scroll. Wide tables scroll inside their own box. Screenshots of Q7, Q8 and Q10 were checked, and the bedroom icons were moved onto one row after the first screenshot showed them wrapping.
+
+### Not tested
+
+- Safari, Firefox, real touch devices (pinch-zoom on the local map), screen readers, and the live GitHub Pages site.
+- Exhaustive combinations of inputs; the settings above are a deliberate sample.

@@ -17,7 +17,7 @@ This repository is your starting point for the Home Sales case. It already holds
 |---|---|
 | `index.html`, `css/styles.css`, `js/app.js` | The dashboard (Part 2): map, price distribution and questions Q1–Q9 |
 | `data/dashboard_sales.json` | Column subset of the CSV that the site reads, made by `scripts/build_dashboard_data.py` |
-| `vendor/` | D3 7.9.0, topojson-client 3.1.0 and us-atlas state outlines, with licenses |
+| `vendor/` | D3 7.9.0, topojson-client 3.1.0 and us-atlas state and county outlines (`us-states-10m.json`, `us-counties-10m.json`), with licenses |
 | `docs/EXPERIMENT_LOG.md` | Issues found while building, their fixes, and what was and wasn't tested |
 | `docs/VALIDATION.md` | Independent pandas checks of the site's answers: expected, observed, pass/fail |
 | `data/college_town_home_sales.csv` | The dataset, version 1.0: 35,442 rows. Your site reads this file. |
@@ -25,7 +25,7 @@ This repository is your starting point for the Home Sales case. It already holds
 | `docs/data_description_sheet.md` | What every column means, and five problems in the data |
 | `AGENTS.md` | Project instructions for your AI coding agent |
 | `AGENT_LOG.md` | Your agent log |
-| `scripts/` | Scripts that make smaller data files for the site |
+| `scripts/` | Scripts that make smaller data files for the site, and the pandas checks of the official answers (`validate_official_q1_q3.py`, `_q4_q6.py`, `_q7_q10.py`) |
 | `.github/workflows/pages.yml` | Publishes the site to GitHub Pages each time you push to main. It publishes your files as they are. If you switch to a framework that needs a build step, have your agent update it. |
 
 Don't edit any of the five dataset files. Your site needs only the CSV file. The other formats make it easier to check numbers a second way, for example with a pivot table in Excel or a SQL query on the SQLite file. In SQLite and DuckDB, the table is named `home_sales`.
@@ -46,14 +46,16 @@ https://jiisuuann.github.io/campustown-home-sales-claude/ (after the Part 2 pull
 - **Features:** a blank basement or fireplace value is "not reported" and is kept out of both the with and without groups.
 - **Official Q1–Q3:** always computed from the full dataset, never filtered by the map or exploratory controls; every city is included, no minimum group size is applied, and ties share a rank (competition ranking on unrounded values). Validation results are in `docs/VALIDATION.md` (rerun with `python3 scripts/validate_official_q1_q3.py`, which needs pandas).
 - **Official Q4–Q6 (by campus area = `university`):** same fixed, unfiltered pattern. Q4: median valid-price sale in 2024 vs 2025 (year from `sale_date`), change = (2025 − 2024) ÷ 2024 × 100. Q5: days on market = `contract_date − list_date` on valid-price sales with both dates (missing dates excluded, never 0). Q6 (official formula): property-tax burden (%) = SUM(`tax_annual_amount`) ÷ SUM(`sale_price`) × 100 per campus area, with both sums over the same qualifying sales: price $10,000–$5,000,000, tax not missing, tax > 0 and tax < 10% of the sale price (34,683 of 35,371 valid-price sales qualify). It is a ratio from the recorded data, not a statutory tax rate. Check with `python3 scripts/validate_official_q4_q6.py`.
-- **Exploratory E1–E9 only:** groups with fewer than 10 sales are shown faded and never chosen as an answer. This rule does not apply to Q1–Q3.
+- **Official interactive Q7–Q10:** each question has its own inputs and reset; changing them never alters Q1–Q6. Inputs and thresholds are inclusive, there is no minimum sample size, and every tie is reported. Q7: median valid-price sale by city for homes with **exactly** N bedrooms (any bed count in the data, 1–16, 30, 31 or 34); a city with no such sale is shown as "unavailable", never $0. Q8: median days on market by city for valid-price sales inside the chosen price range that have both dates; amounts outside $10,000–$5,000,000 are intersected with that range and the page says so; if the minimum exceeds the maximum the page shows "Minimum price must not exceed maximum price." and hides the results until the range is fixed (inputs are kept, never swapped). Q9: sales per month for a city and year from every row with a `sale_date`, **at any price**; months outside the data's coverage are marked as such, not as zero. Q10: for a campus area, valid-price sales with price ≤ budget and beds ≥ N; reports the median `miles_to_campus` (missing distances would be left out of the median but kept in the count) and the number of qualifying sales, with a 0.5-mile histogram and a local map. Check with `python3 scripts/validate_official_q7_q10.py`.
+- **Q10 local map:** state and county outlines from us-atlas 3.0.1 (U.S. Census Bureau cartographic boundary files, ISC licence), stored in `vendor/`; the county file loads only when the map nears the screen. No street map, tile service or API key, and no campus landmark markers yet (they will be added only with verified coordinates). Distances are never measured on the map.
+- **Exploratory E1–E9 only:** groups with fewer than 10 sales are shown faded and never chosen as an answer. This rule does not apply to Q1–Q10.
 - **Days on market** = `contract_date − list_date`, only on rows with both dates; a blank is never treated as 0.
 - `home_type` is not used. Repeated street addresses are kept (rows are keyed by `listing_id`).
 - **Rebuilding the data file:** `python3 scripts/build_dashboard_data.py` (standard library only) rewrites `data/dashboard_sales.json` from the CSV.
 
 ## Tools we used
 
-Claude Code (AI coding agent). D3 7.9.0, topojson-client 3.1.0 and us-atlas 3.0.1 (U.S. Census state boundaries), loaded from `vendor/`. Python standard library for the data script; pandas and Playwright were used only to check numbers and screenshots, not by the site.
+Claude Code (AI coding agent). D3 7.9.0, topojson-client 3.1.0 and us-atlas 3.0.1 (U.S. Census state and county boundaries), loaded from `vendor/`. Python standard library for the data script; pandas and Playwright were used only to check numbers and screenshots, not by the site.
 
 ## Citation
 
