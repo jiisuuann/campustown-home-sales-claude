@@ -100,3 +100,81 @@ python3 scripts/validate_official_q1_q3.py
 ```
 
 Then open the site and compare with the Q1–Q3 answers and tables. In the browser console, `window.officialResults` holds the unrounded values the page uses.
+
+## Round 1B — 2026-12-15: official questions Q4–Q6 (campus area = university)
+
+**Result: 209 of 209 values match; 0 mismatches. Overall status: PASS.** Expected values come from `scripts/validate_official_q4_q6.py` (pandas, original CSV); observed values are the page's unrounded results (`window.officialResults.q4`–`q6`), compared as in Round 1A. A regression re-run of Q1–Q3 in the same session matched 234 of 234 values.
+
+### Calculation rules
+
+- **Q4:** valid prices ($10,000–$5,000,000 inclusive); year from `sale_date` (6 rows with no sale date have no year and are never counted); median per campus area for 2024 and 2025; change = (median 2025 − median 2024) ÷ median 2024 × 100. Both years are complete in the data. A campus area missing either year would be shown as "no result" (none is).
+- **Q5:** days on market = `contract_date` − `list_date` in days, on valid-price rows with both dates (28,028 rows). Rows missing either date are excluded, never counted as 0. Quartiles: linear interpolation (pandas default = d3 `quantileSorted`).
+- **Q6:** burden = median over sales of `tax_annual_amount` ÷ `sale_price` × 100, on valid-price rows with a recorded tax amount (34,781 rows). Missing tax amounts are excluded, never 0; recorded values (including $0 bills and bills over $1M) are kept as recorded.
+- Ranks: competition ranking on unrounded values; ties share the best rank and are all reported.
+
+### Headline answers
+
+| Question | Expected (pandas) | Observed (website) | Status |
+|---|---|---|---|
+| Q4 largest increase | University of Illinois Urbana-Champaign | University of Illinois Urbana-Champaign | PASS |
+| Q5 fastest (lowest median days) | University of Illinois Urbana-Champaign; University of Michigan; University of Virginia; University of Wisconsin-Madison | University of Illinois Urbana-Champaign; University of Michigan; University of Virginia; University of Wisconsin-Madison | PASS |
+| Q5 slowest (highest median days) | University of Georgia | University of Georgia | PASS |
+| Q6 highest burden | University of Illinois Urbana-Champaign | University of Illinois Urbana-Champaign | PASS |
+| Q6 lowest burden | Purdue University | Purdue University | PASS |
+| Q4 declines | The University of North Carolina at Chapel Hill; University of California, Davis | The University of North Carolina at Chapel Hill; University of California, Davis | PASS |
+
+Ties: Q5 fastest is a four-way tie at 7 days; Q5 rank 6 is a two-way tie at 10 days (Purdue and UNC Chapel Hill). No ties in Q4 or Q6.
+
+### Q4 — median sale price 2024 vs 2025
+
+| Rank | Campus area | n 2024 | Median 2024 exp./obs. | n 2025 | Median 2025 exp./obs. | Change % exp. | Change % obs. | Status |
+|---:|---|---:|---:|---:|---:|---:|---:|---|
+| 1 | University of Illinois Urbana-Champaign | 1,215 | $245,000 / $245,000 | 1,179 | $263,500 / $263,500 | 7.5510 | 7.5510 | PASS |
+| 2 | University of Virginia | 963 | $614,923 / $614,923 | 951 | $650,000 / $650,000 | 5.7043 | 5.7043 | PASS |
+| 3 | University of Wisconsin-Madison | 1,893 | $430,000 / $430,000 | 1,996 | $450,000 / $450,000 | 4.6512 | 4.6512 | PASS |
+| 4 | The Pennsylvania State University | 432 | $425,000 / $425,000 | 459 | $439,000 / $439,000 | 3.2941 | 3.2941 | PASS |
+| 5 | The University of Iowa | 590 | $345,000 / $345,000 | 706 | $355,000 / $355,000 | 2.8986 | 2.8986 | PASS |
+| 6 | University of Michigan | 907 | $571,000 / $571,000 | 1,047 | $585,000 / $585,000 | 2.4518 | 2.4518 | PASS |
+| 7 | Purdue University | 1,520 | $301,000 / $301,000 | 1,635 | $307,000 / $307,000 | 1.9934 | 1.9934 | PASS |
+| 8 | University of Florida | 1,862 | $355,000 / $355,000 | 1,950 | $360,000 / $360,000 | 1.4085 | 1.4085 | PASS |
+| 9 | University of Georgia | 990 | $370,950 / $370,950 | 948 | $374,950 / $374,950 | 1.0783 | 1.0783 | PASS |
+| 10 | University of California, Davis | 295 | $900,000 / $900,000 | 347 | $885,000 / $885,000 | -1.6667 | -1.6667 | PASS |
+| 11 | The University of North Carolina at Chapel Hill | 965 | $745,000 / $745,000 | 1,060 | $710,500 / $710,500 | -4.6309 | -4.6309 | PASS |
+
+### Q5 — days on market
+
+| Rank | Campus area | n exp./obs. | Q1 | Median exp./obs. | Q3 | Mean exp. | Mean obs. | Max | Status |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | University of Illinois Urbana-Champaign | 2,868 / 2,868 | 3 | 7 / 7 | 31 | 27.7211 | 27.7211 | 585 | PASS |
+| 1 | University of Michigan | 2,448 / 2,448 | 4 | 7 / 7 | 27 | 25.1332 | 25.1332 | 536 | PASS |
+| 1 | University of Virginia | 2,049 / 2,049 | 4 | 7 / 7 | 35 | 29.3729 | 29.3729 | 594 | PASS |
+| 1 | University of Wisconsin-Madison | 4,628 / 4,628 | 5 | 7 / 7 | 19 | 21.6037 | 21.6037 | 661 | PASS |
+| 5 | The Pennsylvania State University | 908 / 908 | 4 | 8 / 8 | 34 | 29.3403 | 29.3403 | 367 | PASS |
+| 6 | Purdue University | 3,896 / 3,896 | 3 | 10 / 10 | 35 | 27.7770 | 27.7770 | 420 | PASS |
+| 6 | The University of North Carolina at Chapel Hill | 2,408 / 2,408 | 4 | 10 / 10 | 43 | 34.4282 | 34.4282 | 522 | PASS |
+| 8 | University of California, Davis | 792 / 792 | 7 | 11 / 11 | 34.25 | 29.4659 | 29.4659 | 496 | PASS |
+| 9 | The University of Iowa | 1,248 / 1,248 | 4 | 23.5 / 23.5 | 54 | 41.5601 | 41.5601 | 483 | PASS |
+| 10 | University of Florida | 4,505 / 4,505 | 7 | 25 / 25 | 74 | 52.8051 | 52.8051 | 510 | PASS |
+| 11 | University of Georgia | 2,278 / 2,278 | 8 | 27 / 27 | 72 | 52.0970 | 52.0970 | 517 | PASS |
+
+### Q6 — property-tax burden
+
+| Rank | Campus area | Sales used exp./obs. | No tax | Burden % exp. | Burden % obs. | Median tax | Median price | Status |
+|---:|---|---:|---:|---:|---:|---:|---:|---|
+| 1 | University of Illinois Urbana-Champaign | 3,639 / 3,639 | 24 | 1.979507 | 1.979507 | $4,531 | $245,000 | PASS |
+| 2 | The University of Iowa | 1,909 / 1,909 | 0 | 1.563380 | 1.563380 | $4,873 | $342,000 | PASS |
+| 3 | University of Michigan | 2,970 / 2,970 | 37 | 1.506836 | 1.506836 | $8,640.50 | $570,000 | PASS |
+| 4 | University of Wisconsin-Madison | 5,593 / 5,593 | 113 | 1.481333 | 1.481333 | $6,527 | $431,000 | PASS |
+| 5 | University of California, Davis | 926 / 926 | 15 | 1.256162 | 1.256162 | $10,311.50 | $886,500 | PASS |
+| 6 | University of Florida | 5,530 / 5,530 | 89 | 1.217678 | 1.217678 | $4,161 | $352,500 | PASS |
+| 7 | The Pennsylvania State University | 1,337 / 1,337 | 11 | 1.062530 | 1.062530 | $4,611 | $429,900 | PASS |
+| 8 | University of Georgia | 2,794 / 2,794 | 11 | 0.920336 | 0.920336 | $3,294 | $370,000 | PASS |
+| 9 | University of Virginia | 2,715 / 2,715 | 44 | 0.808109 | 0.808109 | $4,896 | $610,000 | PASS |
+| 10 | The University of North Carolina at Chapel Hill | 2,948 / 2,948 | 54 | 0.777115 | 0.777115 | $5,392.50 | $725,000 | PASS |
+| 11 | Purdue University | 4,420 / 4,420 | 192 | 0.591570 | 0.591570 | $1,759 | $292,500 | PASS |
+
+### How to rerun
+
+```bash
+python3 scripts/validate_official_q4_q6.py
+```

@@ -221,3 +221,22 @@ footer { width: min(100% - 2rem, 84rem); margin: 0 auto; padding: 1.5rem 0 3rem;
 .official th:first-child, .official td:first-child { padding-left: .75rem; }
 .official .q-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
 @media (max-width: 1180px) { .official .q-body { grid-template-columns: minmax(0, 1fr); } }
+
+/* Official Q4–Q6 */
+.group-title { font-size: 1.05rem; margin: 1.6rem 0 .75rem; color: var(--text-2); }
+.group-title:first-of-type { margin-top: 0; }
+.bar.neg { fill: var(--series-2); }
+.zero-line { stroke: var(--text-2); stroke-width: 1; }
+.box { fill: color-mix(in srgb, var(--series-1) 22%, var(--surface)); stroke: var(--series-1); stroke-width: 1.5; }
+.box.hl-fast { fill: color-mix(in srgb, var(--series-1) 45%, var(--surface)); stroke-width: 2.5; }
+.box.hl-slow { fill: color-mix(in srgb, var(--series-2) 35%, var(--surface)); stroke: var(--series-2); stroke-width: 2.5; }
+.whisker { stroke: var(--text-2); stroke-width: 1.25; }
+.med-line { stroke: var(--text); stroke-width: 2.5; }
+.outlier { fill: var(--text-2); opacity: .28; }
+.stem { stroke: var(--series-1); stroke-width: 2; }
+.stem.hl { stroke: var(--highlight); }
+.dot.hl { fill: var(--highlight); }
+.bar.top { fill: var(--accent-ink); }
+.official.stack .q-body { grid-template-columns: minmax(0, 1fr); }
+.official.stack .q-body > div:first-child { max-width: 60rem; }
+.official.stack .table-wrap { max-height: none; }

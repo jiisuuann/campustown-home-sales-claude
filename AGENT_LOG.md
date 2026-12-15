@@ -188,6 +188,188 @@
   - Official answers stayed identical after changing the map city and two exploratory filters. The exploratory answers match the November values.
   - The agent's first Q3 explanation hard-coded "Athens, GA" in the code. It was caught on review and replaced with text computed from the data. The Q2 and Q3 tables were also cut off at desktop width; the official cards now stack at 1,180 px and below.
 
+## 2026-12-15: Final assignment Round 1B — official market analysis Q4–Q6
+
+- **Asked:**
+
+  ```text
+  Continue developing the College-Town Home Sales Part 2 project.
+
+  Repository: jiisuuann/campustown-home-sales-claude
+
+  Use the current working setup that already contains:
+  - the merged Part 2 dashboard foundation,
+  - the geographic map and national/state/city interaction,
+  - the exploratory E1–E9 section,
+  - and the newly added official graded Q1–Q3 section.
+
+  Do not rebuild the project from scratch.
+
+  Before making changes:
+  1. Read AGENTS.md and docs/data_description_sheet.md.
+  2. Use the latest main as the base for this round.
+  3. Reuse the current session branch if that is your configured workflow, but make sure it is updated to the latest main before development.
+  4. Before implementation, briefly restate your plan for Q4–Q6 and then proceed.
+
+  We are now implementing Round 1B: official graded questions Q4–Q6.
+
+  ## Goal
+
+  Add a new official graded analysis section for Q4–Q6, continuing the same pattern as Q1–Q3:
+  - fixed answers computed from the full dataset,
+  - not affected by the map, exploratory controls, or other interactive filters,
+  - clear answer statements,
+  - chart + supporting table for each question,
+  - visually consistent with the existing dashboard.
+
+  Keep all existing functionality working.
+
+  ## Important constraints
+
+  - Preserve the current map, dashboard layout, E1–E9 exploratory section, and official Q1–Q3 section.
+  - Do not change the logic of the exploratory E1–E9 questions unless absolutely necessary for compatibility.
+  - Do not modify the original CSV source files.
+  - Follow the data-quality rules in docs/data_description_sheet.md.
+  - Keep verification lightweight, but do perform an independent pandas-based validation for the new official questions.
+  - Do not merge into main without my approval.
+  - At the end, commit, push, and open a new pull request targeting main.
+
+  ## Official graded questions to implement
+
+  These questions should be computed once from the full dataset and remain fixed regardless of map/exploratory interaction.
+
+  ### Q4. Which campus area had the largest percentage increase in median sale price from 2024 to 2025?
+  Requirements:
+  - Use campus areas / universities as the comparison unit.
+  - Compute the median sale price for each campus area in 2024 and in 2025.
+  - Then compute percentage change from 2024 to 2025.
+  - Clearly identify:
+    - the campus area with the largest increase,
+    - and any campus areas with a decline.
+  - Include the sale count used for each year if practical.
+  - If a campus area does not have enough valid data for one of the years, handle it explicitly rather than inventing a result.
+  - Use valid-price rules consistently with the existing official price analysis logic unless the data documentation requires otherwise.
+
+  Design decision:
+  - Use a **Diverging Bar Chart** centered at 0%, so increases and declines are easy to compare.
+  - Also provide a table with campus area, 2024 median, 2025 median, % change, and relevant counts.
+
+  ### Q5. Which campus area has the fastest and slowest home-selling pace?
+  Requirements:
+  - Measure selling pace using **Days on Market**, based on contract_date minus list_date.
+  - Use campus areas / universities as the comparison unit.
+  - Compute and compare the distribution of Days on Market by campus area.
+  - Clearly identify:
+    - the campus area with the lowest median Days on Market,
+    - and the campus area with the highest median Days on Market.
+  - Exclude rows missing either list_date or contract_date.
+  - Do not convert missing dates to 0.
+  - Show sample counts.
+
+  Design decision:
+  - Use a **Box Plot** by campus area to show the distribution.
+  - Also show the median Days on Market clearly in the answer text and supporting table.
+
+  ### Q6. Which campus area has the highest and lowest property-tax burden?
+  Requirements:
+  - Use campus areas / universities as the comparison unit.
+  - Use tax_annual_amount and sale_price.
+  - Compute a property-tax burden metric clearly and consistently across campus areas.
+  - The metric should be interpretable as a burden ratio relative to sale price; document the exact formula used.
+  - Clearly identify:
+    - the highest-burden campus area,
+    - and the lowest-burden campus area.
+  - Exclude rows with missing tax_annual_amount or invalid sale_price as needed.
+  - Handle missing data explicitly.
+
+  Design decision:
+  - Use a **Lollipop Chart** for the campus-area comparison.
+  - Also include a table with campus area, burden metric, qualifying sale count, and any necessary supporting values.
+  - Add a short note clarifying that this is a burden metric derived from the recorded data, not an official statutory tax rate.
+
+  ## UI and section structure
+
+  - Place Q4–Q6 in the official graded questions area after Q1–Q3, keeping the same overall design language.
+  - Preserve the existing typography, spacing, card styling, and navigation style.
+  - Use headings and IDs consistently.
+  - Keep the official graded section clearly distinct from the exploratory E1–E9 section.
+  - Each official question should include:
+    - a short written answer,
+    - one chart,
+    - one supporting table,
+    - and clear handling of missing/small-sample situations.
+
+  ## Data / implementation details
+
+  - Keep using the browser-ready data flow already established in the project.
+  - If needed, extend scripts/build_dashboard_data.py to expose any fields required for Q4–Q6, but do not change source datasets.
+  - Preserve blanks as missing values (null), not 0.
+  - Keep rows keyed in a way that preserves separate sales.
+  - Use campus area = university.
+  - Reuse existing valid price logic where appropriate.
+  - Be explicit about any question-specific inclusion/exclusion rules.
+
+  ## Validation and documentation
+
+  Add lightweight but real validation.
+
+  1. Create or update a pandas-based validation script for Q4–Q6.
+  2. Compare dashboard outputs with independently computed results.
+  3. Update:
+     - AGENT_LOG.md
+     - docs/EXPERIMENT_LOG.md
+     - docs/VALIDATION.md
+  4. Preserve all prior entries and append new ones.
+  5. Record:
+     - exact prompt,
+     - implementation summary,
+     - calculation rules,
+     - issues found,
+     - fixes made,
+     - tested vs untested functionality.
+
+  ## Workflow
+
+  - Work on a separate development branch based on the latest main.
+  - If you are reusing the current session branch, first move it forward to match the latest main, without rewriting history unnecessarily.
+  - Keep changes focused only on Round 1B / official Q4–Q6.
+  - Do not redesign unrelated areas.
+  - Perform only lightweight checks.
+  - Do not claim tests you did not run.
+
+  ## Deliverable / finish condition
+
+  When finished:
+  1. Summarize exactly what was implemented.
+  2. Report the actual answers for Q4–Q6.
+  3. Report any known limitations or untested areas.
+  4. Commit with this message:
+     feat: implement market analysis Q4-Q6
+  5. Push the branch.
+  6. Open a new pull request targeting main.
+  7. Do not merge it.
+
+  If anything important is ambiguous, make the smallest reasonable decision, document it, and report it clearly in the summary.
+  ```
+
+- **Agent produced:**
+  - **Branch:** `claude/eager-dirac-vqyqvr` was fast-forwarded to the latest main (`21a6685`, which includes the merged PR #2), with no history rewritten.
+  - **Data:** no rebuild was needed. The JSON from Round 1A already holds `university`, `sale_date`, `list_date`, `contract_date` and `tax_annual_amount`, and the source datasets are unchanged.
+  - **Page:** the official section is now "Official questions Q1–Q6", split into "Price analysis · Q1–Q3" and "Market analysis · Q4–Q6 (by campus area)", with nav links Q4–Q6. Each new card has a written answer, a chart and a full table. The cards stack the chart above the table so the wide tables fit. They are computed once from the full dataset, never filtered, with no minimum group size, competition ranking on unrounded values, and all ties reported.
+    - Q4: diverging bar chart centred at 0%. Increases are blue, the largest increase dark blue, declines orange. "No result" is handled for a missing year.
+    - Q5: box plot (quartiles, 1.5 × IQR whiskers, outlier dots) with the fastest median highlighted blue and the slowest orange. The axis is capped at 115% of the longest whisker, rounded up to a tick (220 days), and the note says how many outliers lie beyond it.
+    - Q6: lollipop chart with the highest and lowest highlighted, plus a note that it isn't a statutory rate.
+  - **Validation:** `scripts/validate_official_q4_q6.py` (pandas, original CSV) and a Round 1B section in `docs/VALIDATION.md`.
+- **Decisions made where the prompt left a choice:**
+  - Q5 uses valid-price rows only (28,028 with both dates instead of 28,042 for all rows), so Q4–Q6 share one inclusion rule. The medians are identical either way.
+  - Q6 uses the median of per-sale ratios rather than a ratio of totals or means, so the recorded $1,000,000,000 tax bill and the $0 bills cannot dominate. Those recorded values are kept rather than dropped, and they are counted in the note.
+  - Charts use short campus names (for example "UNC Chapel Hill"); the tables and tooltips use the full `university` names.
+- **Checked or changed:**
+  - 209 of 209 Q4–Q6 values matched pandas, and the Q1–Q3 regression matched 234 of 234.
+  - Answers: Q4 Illinois +7.55%, with declines at UNC Chapel Hill (−4.63%) and UC Davis (−1.67%). Q5 fastest is a four-way tie at 7 days (Illinois, Michigan, Virginia, Wisconsin) and slowest is Georgia at 27 days. Q6 highest is Illinois at 1.980% and lowest is Purdue at 0.592%.
+  - All six official answers stayed identical after changing the map campus area, the E1 budget and the E5 city.
+  - Fixed after the screenshots: the Q4 top bar used orange, the same colour as "decline", and is now dark blue. The Q4–Q6 tables overflowed at 1,360 px, so these cards now stack. The Q6 sentence was reworded to "median ratio". Two hard-coded figures (the Q4 date range and the largest tax bill) were replaced with values computed from the data. The Q5 note first gave a different axis limit from the one drawn (200 vs 220 days); it now uses the drawn limit, and its outlier count (461) matches pandas.
+
 Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
 
 Copy this outline for each entry:
