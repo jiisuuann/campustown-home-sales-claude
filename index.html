@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Housing analytics for home sales in U.S. college towns: an interactive map, filters, a two-place comparison and the official questions Q1–Q10, all computed in the browser from the College-town home sales dataset.">
   <title>College-Town Home Sales</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1 1 7h2v8h4v-5h2v5h4V7h2z' fill='%232a78d6'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1 1 7h2v8h4v-5h2v5h4V7h2z' fill='%23111110'/%3E%3C/svg%3E">
   <script>
     // Apply the saved theme before the page paints, so there is no flash.
     try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -53,6 +56,11 @@
               <p id="hero-text">Loading the dataset…</p>
               <div class="hero-cta"><a class="btn btn-solid" href="#explore">Explore the data</a><a class="btn" href="#analysis">Official questions Q1–Q10</a></div>
             </div>
+            <figure class="hero-map">
+              <svg id="hero-map" role="img" aria-labelledby="hero-map-desc"><desc id="hero-map-desc">Dot map of the contiguous United States. Each grey dot is a point of land on a regular grid; the dark dots are the cities in the dataset, placed at the median coordinates of their sales and sized by number of sales.</desc></svg>
+              <figcaption id="hero-map-cap"></figcaption>
+            </figure>
+            <div class="hero-foot"><span id="hero-foot-l"></span><span id="hero-foot-c">From the first listing to the closing price: every figure here is computed in your browser from the recorded sales.</span><a href="#explore">[ Start exploring → ]</a></div>
           </div>
           <div class="kpis kpi-row" id="ov-kpis" aria-label="Dataset at a glance"></div>
           <h2 class="section-label">Views</h2>

@@ -1290,6 +1290,17 @@
   - The new navigation check passes: 47 checks, 0 failures.
   - **Agent mistake caught:** an over-broad text replacement while deleting E-only helpers also removed a same-named helper inside the URL parser. I saw it in the diff and restored it before any test ran.
 
+- **Round 4B (visual identity), produced:**
+  - A monochrome token system for light and dark, with every data mark at 3:1 or more on its background; categories differ by outline and dash instead of hue.
+  - Inter and JetBrains Mono type, KPI cards in the reference style, and pill controls.
+  - An editorial landing page whose dotted map is built from the us-atlas outlines and the data's city coordinates.
+  - A restyle of all charts and maps.
+  - The fix for the recorded map-contrast issue: the lightest price dot vs the selected-state fill went from 1.59:1 to 3.85:1 in light mode, and from 1.89:1 to 4.6:1 in dark mode.
+- **Round 4B, checked:**
+  - All regressions were re-run (see VALIDATION).
+  - Screenshots of every view and Q card were reviewed in both themes.
+  - **Mistake caught in review:** the comparison KPI cards kept an old padding that inset their new footer band. It was spotted in the screenshot and fixed.
+
 Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
 
 Copy this outline for each entry:

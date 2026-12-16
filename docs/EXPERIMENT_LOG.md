@@ -278,3 +278,32 @@ Goal: turn the long single page into a housing analytics application with six vi
 
 - The earlier browser checks (Q1–Q3, Q4–Q6, Q7–Q10, dashboard and Round 2B) were run with a test-only preload that shows every view and opens every table, so they can reach controls exactly as before. Their only failures were the old "E1–E9 render" checks, which were replaced with "E1–E9 are absent".
 - A new navigation check (`check4.js`, no preload) covers the views, the sidebar, breadcrumbs, Q links, old links, collapsible tables, restoring a shared link with its view, the phone drawer and horizontal scroll at 390 px. 47 checks, 0 failures.
+
+## 2026-12-16: Design round 2 (4B) — visual identity
+
+Goal: follow the two reference images (a monochrome analytics dashboard and a minimal editorial landing page) without losing any data distinction. No calculation was changed.
+
+| Area | Decision |
+|---|---|
+| Palette | Monochrome role tokens for light and dark. **Ink** marks answers, highlights and selections. **Series 1** (dark grey) is place A, the median, "moved up" and the Q9 line. **Series 2 / base bars** (mid grey) are place B, the mean, "moved down" and unhighlighted bars. In light mode on white, ink is 18.9:1, series 1 11.2:1 and series 2 3.4:1, and series 1 vs series 2 is 3.3:1. In dark mode on #171716 they are 16.3:1, 11.8:1 and 3.9:1, with 3.05:1 between the series. |
+| Data distinctions without hue | Third categories use outlines or dashes. Q4 declines are outlined bars. The Explore histogram's "above the limit" bar is dashed and outlined. The Q5 slowest box is dashed. Q3 "moved down" slopes are dashed. The Q2 mean is a hollow dot. Q9 months are hollow (partial months dashed) and the busiest month is solid. Legends draw outline and dashed swatches to match. |
+| Typography | Inter for text, and JetBrains Mono for kickers, KPI labels and values, table headers, axis labels and question numbers. Both load from Google Fonts with system fallbacks, so the site still renders offline. |
+| Surfaces | White cards on a warm-grey page, 1 px borders, 12 px radius and a near-invisible shadow (none in dark mode). The coloured top rules on panels and question cards were removed. KPI cards follow the reference: a mono uppercase label, a mono value and a footer band. Segmented controls are pills, and slider tracks are 2 px ink lines. |
+| Landing page | An editorial hero. A centred two-tone headline (grey first line, ink second) and a dark pill call to action sit above a dotted map. The map's grid of 3,363 dots covers the contiguous U.S. in an Albers equal-area projection; a dot is kept only where its grid point falls on land in the us-atlas outlines (tested on an off-screen canvas). Solid dots are the 18 cities, placed at the median coordinates of their sales, with area proportional to valid-price sales. They are focusable, with tooltips. A bottom row gives facts on the left, a line of text in the middle and a "[ Start exploring → ]" link on the right. All figures are computed in the browser. |
+| Main map | Neutral state fills, with the selected state outlined in ink. City markers are ink, and the active marker is a ring. Sale dots use a 5-step grey price ramp (light = cheaper in light mode; reversed in dark mode). |
+
+### Recorded map-contrast issue: resolved
+
+The pending item "Map contrast when zoomed in" (see the pending-items table above) is resolved. Before, the lightest price dot (#cde2fb) sat on the selected-state fill (#86b6ef) at 1.59:1 in light mode, and #104281 on #2f6db8 at 1.89:1 in dark mode. Now the lightest ramp step keeps at least 3:1 against every fill it can sit on:
+
+| Theme | Lightest dot | Selected state | Other data state | Other state |
+|---|---|---|---|---|
+| Light | #7a7a75 | #f4f4f1: 3.85:1 | #e0e0dc: 3.26:1 | #eaeae6: 3.58:1 |
+| Dark | #8a8a84 | #1e1e1c: 4.6:1 or more | #343431: 3.6:1 | #252523: 4.4:1 |
+
+The selected state also gets an ink outline, so it stays identifiable now that its fill is light. The campus-landmark item remains pending; it is assessed in design round 3.
+
+### Checks
+
+- All earlier browser checks and the navigation check were re-run after the restyle (see the Round 4 entry in `docs/VALIDATION.md`).
+- Light and dark screenshots of every view and of each of Q1–Q10 were reviewed. One follow-up fix came from that review: the comparison KPI cards kept an old inner padding, which inset their new footer band. Small legend fixes (Q2 mean swatch, "no change" slopes) were also made.
