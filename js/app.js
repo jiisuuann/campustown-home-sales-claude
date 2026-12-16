@@ -52,6 +52,7 @@
     initFilters();
     renderLanding();
     renderHeroMap();
+    fillInsights();
     initViews();
     let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => renderView(VIEW.current), 200); });
   }).catch(err => {
@@ -1542,6 +1543,87 @@
   }
 
   // ---------- Views and navigation (design round 1) ----------
+  // ---------- Insights essays ----------
+  // The essays' numbers are filled into [data-ins] spans from values computed here, never typed into the HTML.
+  // Checked against scripts/validate_insights.py.
+  const ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh",
+    "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth"];
+  const ord = n => ORD[n - 1] || n + "th";
+  let INSIGHTS = null;
+  function computeInsights() {
+    // Essay 1: the largest sale, and its city's statistics with all rows, without that sale, and with valid prices.
+    const top = ROWS.reduce((a, b) => b.price > a.price ? b : a);
+    const scen = [
+      { key: "all", label: "All sales", short: "All sales", rows: ROWS },
+      { key: "nomax", label: "Without the largest sale", short: "Largest removed", rows: ROWS.filter(r => r.id !== top.id) },
+      { key: "valid", label: "Valid price range only", short: "Valid range", rows: VALID }
+    ].map(sc => {
+      const cs = cityStats(sc.rows);
+      cs.forEach(d => { d.gap = (d.mean - d.median) / d.median * 100; });
+      rankBy(cs, "mean", "rMean"); rankBy(cs, "gap", "rGap");
+      return { ...sc, cities: cs, city: cs.find(d => d.c.id === top.city) };
+    });
+    const [all, nomax, valid] = scen, cRows = all.city.rows;
+    // Cities ranked below the city by mean with all rows and above it once the sale is removed.
+    const passed = nomax.cities.filter((d, i) => all.cities[i].rMean > all.city.rMean && d.rMean < nomax.city.rMean);
+    const p1 = { top, scen, passed,
+      nOver: cRows.filter(r => r.price > PRICE_MAX && r.id !== top.id).length, nUnder: cRows.filter(r => r.price < PRICE_MIN).length,
+      leader: nomax.cities.filter(d => d.rGap === 1) };
+
+    // Essay 2: the superseded Round 1B Q6 metric (median of per-sale ratios, valid prices with a recorded tax)
+    // against the corrected official one (MARKET.q6: SUM(tax) / SUM(price) over qualifying sales).
+    if (!MARKET) MARKET = computeMarket();
+    const recBy = byUni(VALID.filter(r => r.tax != null));
+    const q6 = MARKET.q6.map(d => ({ u: d.u, n: d.n, burden: d.burden, rank: d.rank,
+      old: median((recBy.get(d.u.id) || []).map(r => r.tax / r.price * 100)) }));
+    rankBy(q6, "old", "oldRank");
+    const p2 = { q6, n: d3.sum(q6, d => d.n), changed: q6.filter(d => d.rank !== d.oldRank).length,
+      hi: q6.filter(d => d.rank === 1), lo: q6.filter(d => d.rank === d3.max(q6, o => o.rank)) };
+
+    window.insightsResults = {
+      max_sale: { listing_id: top.id, city: CITIES[top.city].label, price: top.price, sale_date: top.date },
+      scenarios: Object.fromEntries(scen.map(sc => [sc.key, { rows: sc.rows.length,
+        cities: Object.fromEntries(sc.cities.map(d => [d.c.label, { sales: d.n, mean: d.mean, median: d.median, gap_pct: d.gap, rank_mean: d.rMean, rank_gap: d.rGap }])) }])),
+      athens_over_5m_besides_max: p1.nOver, athens_under_10k: p1.nUnder, passed: passed.map(d => d.c.label),
+      q6: { qualifying: p2.n, rank_changes: p2.changed,
+        areas: Object.fromEntries(q6.map(d => [d.u.name, { old_pct: d.old, new_pct: d.burden, old_rank: d.oldRank, new_rank: d.rank }])) }
+    };
+    return { p1, p2 };
+  }
+  function fillInsights() {
+    if (!INSIGHTS) INSIGHTS = computeInsights();
+    const { p1, p2 } = INSIGHTS, [all, nomax, valid] = p1.scen, t = p1.top;
+    const put = (k, v) => document.querySelectorAll(`[data-ins="${k}"]`).forEach(e => { e.textContent = v; });
+    const pct = v => v.toFixed(2) + "%";
+    put("max-id", t.id); put("max-city", CITIES[t.city].label); put("max-price", fmt$(t.price)); put("max-date", t.date);
+    put("max-mult", (t.price / all.city.median).toFixed(1)); put("all-n", fmtN(all.city.n)); put("n-cities", CITIES.length);
+    put("all-mean", fmt$(all.city.mean)); put("all-median", fmt$(all.city.median)); put("all-gap", pct(all.city.gap));
+    put("all-rgap", all.city.rGap === 1 ? "the largest" : `the ${ord(all.city.rGap)} largest`); put("all-rmean", ord(all.city.rMean));
+    put("nomax-mean", fmt$(nomax.city.mean)); put("nomax-gap", pct(nomax.city.gap)); put("nomax-rmean", ord(nomax.city.rMean));
+    put("passed", andList(p1.passed.map(d => d.c.label))); put("nomax-rgap", ord(nomax.city.rGap));
+    put("nomax-leader", andList(p1.leader.map(d => d.c.label)));
+    put("n-over", fmtN(p1.nOver)); put("n-under", fmtN(p1.nUnder)); put("valid-mean", fmt$(valid.city.mean)); put("valid-gap", pct(valid.city.gap));
+    const b = v => v.toFixed(3) + "%";
+    put("q6-n", fmtN(p2.n)); put("q6-hi", andList(p2.hi.map(d => shortUni(d.u)))); put("q6-hi-v", b(p2.hi[0].burden));
+    put("q6-lo", andList(p2.lo.map(d => shortUni(d.u)))); put("q6-lo-v", b(p2.lo[0].burden));
+    put("q6-changed", p2.changed); put("q6-areas", p2.q6.length);
+
+    const city = CITIES[t.city].label;
+    $("ins-ct").textContent = `${city}: median and mean sale price in three scenarios`;
+    table("ins-table", `${city}: sale price statistics in three scenarios`,
+      [{ h: "Scenario" }, { h: "Sales", r: 1 }, { h: "Mean", r: 1 }, { h: "Median", r: 1 }, { h: "Gap", r: 1 }, { h: "Mean rank", r: 1 }, { h: "Gap rank", r: 1 }],
+      p1.scen.map((sc, i) => ({ hl: i === 0, cells: [esc(sc.short), { h: fmtN(sc.city.n), v: sc.city.n }, { h: fmt$(sc.city.mean), v: sc.city.mean },
+        { h: fmt$(sc.city.median), v: sc.city.median }, { h: pct(sc.city.gap), v: sc.city.gap }, sc.city.rMean, sc.city.rGap] })));
+  }
+  function renderInsights() {
+    fillInsights();
+    const { p1 } = INSIGHTS;
+    legend("ins-legend", [{ name: "Median", v: "--series-1" }, { name: "Mean", outline: "--series-2" }]);
+    dumbbell($("ins-chart"), p1.scen.map((sc, i) => ({ label: sc.short, lo: sc.city.median, hi: sc.city.mean, gap: sc.city.gap, hl: i === 0,
+      tip: `<b>${esc(sc.label)}</b><br>Mean ${fmt$(sc.city.mean)} · median ${fmt$(sc.city.median)}<br>Gap ${sc.city.gap.toFixed(2)}% · ${fmtN(sc.city.n)} sales<br>Rank ${sc.city.rMean} by mean, ${sc.city.rGap} by gap` })),
+      `Dumbbell chart: ${CITIES[p1.top.city].label} median and mean sale price with all sales, without the largest sale, and with valid prices only`);
+  }
+
   // Six views, one visible at a time, chosen by the URL hash (#overview, #explore, #compare, #analysis, #insights,
   // #methods). #q1–#q10 open Analysis at that question. Older hashes (#geo, #official, #notes, #e1…) still resolve.
   // Filters stay in the query string, so a shared link restores both the filters and the view.
@@ -1553,7 +1635,8 @@
     overview: () => renderHeroMap(),
     explore: () => { renderCityChart(); renderOverview(); },
     compare: () => renderCompare(),
-    analysis: () => { renderOfficial(); renderInteractive(); }
+    analysis: () => { renderOfficial(); renderInteractive(); },
+    insights: () => renderInsights()
   };
   function renderView(v) { if (VIEW_RENDER[v]) VIEW_RENDER[v](); }
   function resolveHash() {
