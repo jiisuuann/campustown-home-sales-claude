@@ -1308,6 +1308,43 @@
   - **Agent mistake caught:** the round 1 skip link used `#main`, which the new hash router treated as an unknown view and sent to Overview. The new keyboard check exposed it, and it now only moves focus.
 - **Status:** one PR for final review, not merged.
 
+## 2026-12-16: Insights essays
+
+- **Asked (verbatim):**
+
+  ```text
+  Complete the Insights page according to Part 2 of the assignment. Each essay must be 150–300 English words.
+  P1 — Data Quality
+
+  * Focus on issue #3, implausible sale prices, from "Five things that will bite you" in the data description sheet.
+  * Use the $81,510,000 Athens sale as the central example.
+  * Compare all sales, exclusion of the largest outlier, and application of the valid price range.
+  * Discuss changes in mean, median, mean–median gap, and city ranking.
+  * Explain the analytical implications and why the original dataset was preserved.
+  * Include a before-and-after visualization and a compact comparison table, consistent with the current design system.
+
+  P2 — Working with a Coding Agent
+
+  * Compare this project's agent-assisted workflow with traditional pandas or SQL analysis in Jupyter.
+  * Discuss the benefits of implementing interactive visualizations, linked filters, and iterative design improvements.
+  * Use the actual Q6 calculation error and its subsequent correction and validation as a concrete example.
+  * Present a hybrid approach as a proposed preference: human-led analytical decisions and verification, with AI-assisted implementation.
+  * Base the essay on the actual session history and development logs. Do not invent personal experiences, opinions, or time savings.
+
+  Use clear, natural academic English rather than promotional language. Verify all numerical claims against the dataset and existing analysis results.
+  Integrate both essays into the Insights view, remove all placeholders, and check their presentation in both themes and mobile layouts.
+  Commit as `feat: complete analytical insights` and open a PR for my review. Do not merge until I approve the essays.
+  ```
+
+- **Produced:**
+  - Essay 1, "One sale and the meaning of an average" (267 words), with a before-and-after dumbbell chart and a comparison table for Athens, GA in three scenarios: all sales, the $81,510,000 sale removed, and the valid price range.
+  - Essay 2, "Working with a coding agent" (285 words), based on this log, `docs/EXPERIMENT_LOG.md` and `docs/VALIDATION.md`, with the Q6 error and its correction as the example and a hybrid approach as the proposal.
+  - Every number in both essays is filled in from the data on page load. `scripts/validate_insights.py` recomputes them with pandas.
+- **Checked:**
+  - 375 checks of the browser values against pandas, word counts, placeholders, console errors and layout (both themes, 1,440 px and 390 px): 0 failures. All earlier regressions still pass.
+  - **Mistake caught:** the first layout put the table in a narrow side column, which cut off the rank columns; the screenshot showed it, and the figure moved below the text. Also, one regression run wrote its output files into the repository because of a wrong folder argument; `git status` showed them and they were deleted before committing.
+- **Status:** PR opened for review; not merged until the essays are approved.
+
 Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
 
 Copy this outline for each entry:

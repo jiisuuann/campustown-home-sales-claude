@@ -558,3 +558,26 @@ The two old "E1–E9 charts render" checks were replaced with "E1–E9 are absen
 - Safari, Firefox, real touch devices and screen readers.
 - The live site after merge (this PR is not merged yet).
 - How the Google-hosted fonts look in each browser. The tests run with whatever fonts load in headless Chromium; offline, the system fallback fonts are used.
+
+
+## Insights essays — 2026-12-16
+
+**Scope:** new Insights content (`index.html`, `fillInsights`/`renderInsights` in `js/app.js`, CSS) and a new pandas check, `scripts/validate_insights.py`. No existing calculation or rule changed. The SHA-256 hashes of all five dataset files are unchanged.
+
+**Method:** `scripts/validate_insights.py` reads the original CSV (zipcode, county_fips and parcel_number as text) and computes the three P1 scenarios for every city and the old and corrected Q6 metrics for every campus area. A Playwright check opens `#insights` and compares `window.insightsResults` with the script's JSON output (tolerance 1e-6 relative on amounts; exact on counts and ranks).
+
+| Check | Values / checks | Failures |
+|---|---:|---:|
+| Largest sale (listing, city, price, date) | 1 | 0 |
+| P1: 3 scenarios × 18 cities × (sales, mean, median, gap, rank by mean, rank by gap), plus row counts | 327 | 0 |
+| P2: Q6 qualifying count, rank-change count, 11 areas × (old %, new %, ranks) | 35 | 0 |
+| Essay word counts within 150–300 (rendered: 267 and 285) | 2 | 0 |
+| No empty number spans; no placeholder text left | 2 | 0 |
+| No console errors and no horizontal page overflow: 1,440 px and 390 px, light and dark | 8 | 0 |
+| **Total** | **375** | **0** |
+
+**Regression (all PASS):** Q1–Q3 234/234; Q4–Q6 231/231 (+ Q1–Q3 234/234); Q7–Q10 1,820; Explore filters 1,211; Round 2B 357; navigation, layout and accessibility 57.
+
+**Reviewed by eye:** screenshots of the Insights view at 1,440 px and 390 px in both themes. On phones the comparison table scrolls sideways inside its card, like the other data tables, with the first column fixed.
+
+**Not tested:** Safari, Firefox, real touch devices and screen readers; the live site (the PR is not merged).

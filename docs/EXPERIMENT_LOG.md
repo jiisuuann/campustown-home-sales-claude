@@ -335,3 +335,38 @@ Markers were to be added only with verified, documented coordinates. `docs/data_
 ### Checks
 
 See `docs/VALIDATION.md`, "Round 4": all earlier browser checks still pass, and a new navigation, layout and accessibility check passes 57 of 57.
+
+
+## 2026-12-16: Insights essays (Part 2)
+
+**Goal:** replace the two Insights placeholders with essays of 150–300 words: P1 on implausible sale prices (data sheet issue 3), P2 on working with a coding agent.
+
+### Design decisions
+
+- **Numbers are computed, not typed.** Each figure in the essays is an empty `<span data-ins="…">` that `fillInsights()` fills on page load from the same rows the rest of the site uses. Only the prose is fixed text. This follows the rule that every number on the site is computed from the data.
+- **P1 scenarios:** (1) every row; (2) every row except the single largest sale in the dataset (listing `6fedc1cf140b`, Athens, GA, $81,510,000); (3) valid prices only ($10,000–$5,000,000 inclusive, the site's existing rule). For each city: sales, mean, median, gap = (mean − median) ÷ median × 100, and competition ranks by mean and by gap.
+- **P1 visual:** a before-and-after dumbbell chart (the Q2 style: filled median, hollow mean, gap label) and a compact table for Athens in the three scenarios. The x axis starts at $0, as in Q2, so the gap lengths are not exaggerated.
+- **P2 figures:** the corrected Q6 (official ratio of sums, reused from the Q6 code) is compared with the superseded Round 1B metric (median of per-sale ratios on valid prices with a recorded tax). The old metric is recomputed in the browser only to count rank changes; it is not shown as an answer.
+- **P2 content:** drawn only from AGENT_LOG, this log and VALIDATION. It states no personal experience, opinion or time saving; the hybrid approach is presented as a proposal that follows from the Q6 history.
+
+### Results (computed; pandas agrees)
+
+| Athens, GA | Sales | Mean | Median | Gap | Rank by mean | Rank by gap |
+|---|---:|---:|---:|---:|---:|---:|
+| All sales | 2,814 | $491,376.90 | $370,000 | 32.80% | 9 | 1 |
+| Largest sale removed | 2,813 | $462,575.39 | $370,000 | 25.02% | 11 | 2 |
+| Valid price range | 2,805 | $455,638.72 | $370,000 | 23.15% | 11 | 2 |
+
+- The $81,510,000 sale is 220.3 times the Athens median. Removing it moves Athens below Madison, WI and State College, PA by mean; Charlottesville, VA then has the largest gap. The valid range also removes 3 other Athens sales above $5,000,000 and 5 below $10,000.
+- Q6: 34,683 qualifying sales; Illinois highest (1.930%) and Purdue lowest (0.630%) under both metrics; 7 of 11 campus-area ranks differ between the old and corrected metric.
+
+### Issues found and fixed
+
+| # | Issue | How found | Fix |
+|---|---|---|---|
+| 1 | With the figure in a side column next to the text, the comparison table was too narrow and cut off its rank columns. | Screenshot review at 1,440 px. | The figure now sits below the text, with chart and table side by side on wide screens; table labels were shortened. |
+| 2 | A first regression run passed the repository as the output folder, so the check scripts wrote screenshots and a JSON file into the working tree. | `git status` before committing. | The stray files (all created in that run) were deleted; the checks were re-run with the scratch folder. |
+
+### Checks
+
+See `docs/VALIDATION.md`, "Insights essays".

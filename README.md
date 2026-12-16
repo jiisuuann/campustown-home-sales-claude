@@ -25,7 +25,7 @@ This repository is your starting point for the Home Sales case. It already holds
 | `docs/data_description_sheet.md` | What every column means, and five problems in the data |
 | `AGENTS.md` | Project instructions for your AI coding agent |
 | `AGENT_LOG.md` | Your agent log |
-| `scripts/` | Scripts that make smaller data files for the site, and the pandas checks of the official answers (`validate_official_q1_q3.py`, `_q4_q6.py`, `_q7_q10.py`, `validate_dashboard_filters.py`, `validate_comparison.py`) |
+| `scripts/` | Scripts that make smaller data files for the site, and the pandas checks of the official answers (`validate_official_q1_q3.py`, `_q4_q6.py`, `_q7_q10.py`, `validate_dashboard_filters.py`, `validate_comparison.py`, and `validate_insights.py` for the essay figures) |
 | `.github/workflows/pages.yml` | Publishes the site to GitHub Pages each time you push to main. It publishes your files as they are. If you switch to a framework that needs a build step, have your agent update it. |
 
 Don't edit any of the five dataset files. Your site needs only the CSV file. The other formats make it easier to check numbers a second way, for example with a pivot table in Excel or a SQL query on the SQLite file. In SQLite and DuckDB, the table is named `home_sales`.
@@ -38,7 +38,7 @@ A housing analytics site for anyone comparing home prices in U.S. college towns.
 - **Explore:** the dashboard filters, KPIs, map, city chart and price distribution; the link can be shared.
 - **Compare:** two cities or two campus areas side by side.
 - **Analysis:** the official questions Q1–Q10.
-- **Insights:** two essays on what the results mean.
+- **Insights:** two short essays. Essay 1 (data quality) shows how the $81,510,000 Athens sale changes the city's mean, median, mean–median gap and rank, with all sales, without that sale and with the valid price range, using a before-and-after dumbbell chart and a comparison table. Essay 2 compares this agent-assisted workflow with notebook analysis, using the Q6 formula error and its correction as the example.
 - **Methods:** the rules behind every figure and how the results were checked.
 
 ## Live site
@@ -82,7 +82,7 @@ https://jiisuuann.github.io/campustown-home-sales-claude/
   - Total and "All cities" rows stay at the bottom.
   - The sort is kept when a table redraws. Sorting only changes the display order, never a result.
 - **Visual design (design rounds 2 and 3):** monochrome light and dark themes; data marks keep at least 3:1 contrast and differ by lightness, outline or dash rather than colour. Text uses Inter and JetBrains Mono from Google Fonts, with system fonts as a fallback. The landing page's dotted map is drawn from the us-atlas state outlines (contiguous U.S., Albers equal-area) and each city's median sale coordinates.
-- **Insights essays:** to add an essay, replace the placeholder title and paragraph inside `#essay-1` or `#essay-2` (`<div class="essay-body">`) in `index.html`.
+- **Insights essays:** the text is in `index.html` (`#essay-1`, `#essay-2`). Every number in it is an empty `<span data-ins="…">` that `fillInsights()` in `js/app.js` fills from the data when the page loads, so no figure is typed by hand. The browser exposes the unrounded values as `window.insightsResults`; check them with `python3 scripts/validate_insights.py`.
 - **Site structure (design round 1):** six views (Overview, Explore, Compare, Analysis, Insights, Methods) chosen by the address's `#view`, with a sidebar on wide screens and a menu drawer on phones. `#q1`–`#q10` open Analysis at that question, and older anchors (`#geo`, `#official`, `#notes`) still work. Filters stay in the query string, so a shared link restores both the filters and the view. Data tables are collapsible; each summary shows its row count. The exploratory analyses E1–E9 from Part 2 were removed from the final site; their code and history remain in Git.
 - **Days on market** = `contract_date − list_date`, only on rows with both dates; a blank is never treated as 0.
 - `home_type` is not used. Repeated street addresses are kept (rows are keyed by `listing_id`).

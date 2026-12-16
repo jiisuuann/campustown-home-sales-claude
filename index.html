@@ -366,18 +366,42 @@
           <div class="view-head">
             <span class="kicker">Insights</span>
             <h2 id="insights-h" tabindex="-1">Insights</h2>
-            <p class="lede">Two short essays on what the results mean. They will be added here.</p>
+            <p class="lede">Two short essays: how one implausible sale price changes a city's averages, and what this project showed about working with a coding agent. Every number in them is computed from the data when the page loads.</p>
           </div>
           <div class="essay-grid">
-            <article class="card essay" id="essay-1" aria-labelledby="essay-1-t">
-              <span class="kicker">Essay 1</span>
-              <h3 id="essay-1-t">Essay 1</h3>
-              <div class="essay-body"><p class="essay-pending">This essay has not been added yet.</p></div>
+            <article class="card essay essay-wide" id="essay-1" aria-labelledby="essay-1-t">
+              <span class="kicker">Essay 1 · Data quality</span>
+              <h3 id="essay-1-t">One sale and the meaning of an average</h3>
+              <div class="essay-layout">
+                <div class="essay-body">
+                  <p>The data description sheet warns that some recorded sale prices are impossible for a single home (issue 3). The clearest case is listing <span class="mono" data-ins="max-id"></span> in <span data-ins="max-city"></span>: a sale of <b data-ins="max-price"></b> on <span data-ins="max-date"></span>, the largest in the dataset and <span data-ins="max-mult"></span> times the city's median price. It is one row out of <span data-ins="all-n"></span>, but it changes how the city appears.</p>
+                  <p>With every row included, Athens has a mean of <b data-ins="all-mean"></b> against a median of <b data-ins="all-median"></b>. Its gap of <span data-ins="all-gap"></span> is <span data-ins="all-rgap"></span> of the <span data-ins="n-cities"></span> cities, and it ranks <span data-ins="all-rmean"></span> by mean price. Removing only that sale lowers the mean to <b data-ins="nomax-mean"></b> and the gap to <span data-ins="nomax-gap"></span>. Athens then falls to <span data-ins="nomax-rmean"></span> by mean, below <span data-ins="passed"></span>, and to <span data-ins="nomax-rgap"></span> by gap, behind <span data-ins="nomax-leader"></span>. The valid price range ($10,000 to $5,000,000) also removes <span data-ins="n-over"></span> other Athens sales above $5,000,000 and <span data-ins="n-under"></span> below $10,000. It gives a mean of <b data-ins="valid-mean"></b> and a gap of <span data-ins="valid-gap"></span>, with the same ranks. The median does not move in any scenario.</p>
+                  <p>Means, and rankings built on them, can therefore be driven by a single unverified record, while the median is stable. A ranking of all rows would partly describe a recording problem rather than the housing market, so each question on this site states which rows it uses, and Q3 shows the ranking both ways.</p>
+                  <p>The original files were not edited. The price rule is applied as a filter during analysis, so every excluded row remains available, the rule can be checked or changed, and the all-rows results required by Q2 and Q3 come from the same data.</p>
+                </div>
+                <figure class="essay-fig" aria-labelledby="ins-ct">
+                  <div class="ins-block">
+                    <h4 class="chart-title" id="ins-ct">Athens, GA: median and mean sale price in three scenarios</h4>
+                    <div class="legend" id="ins-legend"></div>
+                    <div class="chart" id="ins-chart"></div>
+                    <figcaption class="note">Before and after: the line joins the median to the mean; the label at the right is the gap as a percentage of the median.</figcaption>
+                  </div>
+                  <div class="ins-block">
+                    <div class="table-wrap"><table id="ins-table"></table></div>
+                    <p class="note">Ranks are among the <span data-ins="n-cities"></span> cities (1 = highest; ties share a rank). Checked against <code>scripts/validate_insights.py</code>.</p>
+                  </div>
+                </figure>
+              </div>
             </article>
             <article class="card essay" id="essay-2" aria-labelledby="essay-2-t">
-              <span class="kicker">Essay 2</span>
-              <h3 id="essay-2-t">Essay 2</h3>
-              <div class="essay-body"><p class="essay-pending">This essay has not been added yet.</p></div>
+              <span class="kicker">Essay 2 · Workflow</span>
+              <h3 id="essay-2-t">Working with a coding agent</h3>
+              <div class="essay-body">
+                <p>This project was developed with a coding agent instead of in a Jupyter notebook. In a notebook, the analyst writes the pandas or SQL code, inspects each intermediate table and usually produces static charts. Here, each round began with a written prompt. The agent implemented it in HTML and JavaScript, wrote a separate pandas script to check the results, and recorded the work in the development logs.</p>
+                <p>The output is therefore an interactive site rather than a notebook: a zoomable map, linked filters that update the map, indicators, charts and comparison view together, shareable links, and three rounds of design revision. Each round was checked in a browser against pandas; the logs record, for example, 29 validated filter combinations.</p>
+                <p>The Q6 property-tax question shows where this arrangement can fail. The prompt asked for &ldquo;a burden metric relative to sale price&rdquo; without giving a formula. The agent chose the median of per-sale tax-to-price ratios and wrote the pandas check from the same rule, so the two agreed and the check passed. The error was found when the user compared pull request #3 with the official assignment. The corrected metric divides total tax by total price over <span data-ins="q6-n"></span> qualifying sales. <span data-ins="q6-hi"></span> remained the highest (<span data-ins="q6-hi-v"></span>) and <span data-ins="q6-lo"></span> the lowest (<span data-ins="q6-lo-v"></span>), but <span data-ins="q6-changed"></span> of the <span data-ins="q6-areas"></span> campus-area ranks changed. Pandas, SQL on the SQLite copy, and the website now give the same result.</p>
+                <p>Based on this history, the proposed approach is a hybrid one. The analyst makes and verifies the analytical decisions, including formulas, exclusion rules and the reading of the assignment, while the agent implements, tests and documents them. A passing check shows only that two implementations follow the same specification, not that the specification is correct.</p>
+              </div>
             </article>
           </div>
         </section>
