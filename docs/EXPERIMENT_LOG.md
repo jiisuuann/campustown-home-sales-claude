@@ -378,3 +378,7 @@ The user approved both essays and changed one sentence of Essay 2: "Based on thi
 ## 2026-12-16: Submission finalization
 
 Documentation only. The README template title and its "Start here" section were replaced with a final description of the six views, Q1–Q10, P1–P2, the data rules, the implementation, the validation scripts and the tools used (Claude Code with Claude Opus 5.5). `scripts/README.md` now lists every script. The site's design, calculations and data files are unchanged.
+
+## 2026-12-16: Repository rename
+
+The repository was renamed from `campustown-home-sales-claude` to `college-town-home-sales`. The live site link in the README and the Git remote were updated. Older log entries keep the old name, because they record prompts and events as they happened. No site code, design or data changed.
