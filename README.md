@@ -4,7 +4,7 @@ A static housing analytics site for anyone comparing home prices in U.S. college
 
 ## Live site
 
-https://jiisuuann.github.io/campustown-home-sales-claude/
+https://jiisuuann.github.io/college-town-home-sales/
 
 ## The six views
 

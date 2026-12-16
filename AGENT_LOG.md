@@ -1390,6 +1390,31 @@
   - The Q1–Q3 (234), navigation (57) and Insights (375) checks still pass, and the dataset hashes are unchanged.
 - **Status:** merged into main.
 
+## 2026-12-16: Repository renamed to college-town-home-sales
+
+- **Asked (verbatim):**
+
+  ```text
+  I renamed the repository to `college-town-home-sales`.
+
+  * Update the Git remote and active repository and website links to the new name.
+  * Set the repository's About website URL to https://jiisuuann.github.io/college-town-home-sales/ as explicitly required by the assignment.
+  * Preserve historical logs, commits, PRs, and the existing session branch.
+  * Commit and publish the updated site.
+  * Verify the new repository URL, GitHub Pages deployment, and README links.
+
+  Do not change the design, essays, calculations, or analytical functionality.
+  ```
+
+- **Produced:**
+  - The Git remote now points to `https://github.com/jiisuuann/college-town-home-sales`.
+  - The README's live site link is now `https://jiisuuann.github.io/college-town-home-sales/`. No other active link used the old name: `index.html`, `js/app.js`, the scripts and the workflow contain no repository URL.
+  - Mentions of `campustown-home-sales-claude` inside earlier log entries are verbatim prompts and history, so they were kept unchanged.
+- **Checked:**
+  - The repository's About website already read `https://jiisuuann.github.io/college-town-home-sales/` before this change, so it was confirmed rather than edited.
+  - The GitHub Pages deployment and the new links were verified after the merge.
+- **Status:** merged into main; the session branch `claude/eager-dirac-vqyqvr` is kept.
+
 Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
 
 Copy this outline for each entry:
