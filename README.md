@@ -5,7 +5,7 @@
 This repository is your starting point for the Home Sales case. It already holds the dataset, its description sheet, project instructions for your AI coding agent, and outlines of the README and agent log that the case asks for.
 
 1. **Turn on GitHub Pages.** In this repository, open **Settings**, then **Pages**. Under "Build and deployment," set **Source** to **GitHub Actions**. GitHub may suggest workflows to add. Skip them: this repository already has one, `.github/workflows/pages.yml`.
-2. **Publish for the first time.** Open the **Actions** tab, choose **Publish site to GitHub Pages** in the sidebar, click **Run workflow**, then click **Run workflow** again to confirm. If the tab already shows a failed run from when you created the repository, that's expected: Pages wasn't turned on yet. When the new run shows a green check, your site is at `https://jiisuuann.github.io/campustown-home-sales-claude/ (after the Part 2 pull request is merged)`. It shows a placeholder page until you replace `index.html`.
+2. **Publish for the first time.** Open the **Actions** tab, choose **Publish site to GitHub Pages** in the sidebar, click **Run workflow**, then click **Run workflow** again to confirm. If the tab already shows a failed run from when you created the repository, that's expected: Pages wasn't turned on yet. When the new run shows a green check, your site is at `https://jiisuuann.github.io/campustown-home-sales-claude/`. It shows a placeholder page until you replace `index.html`.
 
     From then on, every push to the main branch publishes the site within a few minutes. If the live site doesn't show a change, open the **Actions** tab. A red X means the publish failed, and the run's log says why.
 3. **Open the repository in your AI coding agent.** Its project instructions are in `AGENTS.md`. If your agent reads its instructions from a file with a different name, check its documentation and copy `AGENTS.md` to that name. Add to the instructions as you learn what your agent needs.
@@ -32,23 +32,30 @@ Don't edit any of the five dataset files. Your site needs only the CSV file. The
 
 ## What this site is for
 
-A presentation-style dashboard for anyone comparing home prices in U.S. college towns: pick a town or campus area on the map, see its price distribution, and answer nine questions (budget, distance to campus, bedrooms, price per sq ft, trends, mean vs. median, features, construction year, seasonality), each with its own filters.
+A housing analytics site for anyone comparing home prices in U.S. college towns. It has six views:
+
+- **Overview:** the landing page, with dataset facts and an index of the official questions.
+- **Explore:** the dashboard filters, KPIs, map, city chart and price distribution; the link can be shared.
+- **Compare:** two cities or two campus areas side by side.
+- **Analysis:** the official questions Q1–Q10.
+- **Insights:** two essays on what the results mean.
+- **Methods:** the rules behind every figure and how the results were checked.
 
 ## Live site
 
-https://jiisuuann.github.io/campustown-home-sales-claude/ (after the Part 2 pull request is merged)
+https://jiisuuann.github.io/campustown-home-sales-claude/
 
 ## Data notes
 
 - **Price rule:** valid prices are $10,000 to $5,000,000 inclusive (35,371 of 35,442 sales). Every figure uses them unless it says it uses all rows (official Q2 and the all-rows side of Q3). The 40 sales under $10,000 (down to $0) and 31 over $5,000,000 (up to $81.5M) are the implausible prices the description sheet flags.
 - **Living area:** price per sq ft and the living-area filters skip sales with a blank or 0 sq ft living area.
-- **Dates:** months, quarters and years come from `sale_date` (closing date). Sales run from 2023-03-27 to 2026-03-25, so 2023 and 2026 are partial years and are marked as such.
-- **Features:** a blank basement or fireplace value is "not reported" and is kept out of both the with and without groups.
-- **Official Q1–Q3:** always computed from the full dataset, never filtered by the map or exploratory controls; every city is included, no minimum group size is applied, and ties share a rank (competition ranking on unrounded values). Validation results are in `docs/VALIDATION.md` (rerun with `python3 scripts/validate_official_q1_q3.py`, which needs pandas).
+- **Dates:** months and years come from `sale_date` (closing date). Sales run from 2023-03-27 to 2026-03-25, so 2023 and 2026 are partial years and are marked as such.
+- **Features:** a blank basement or fireplace value is "not reported" (Unknown), never "No".
+- **Official Q1–Q3:** always computed from the full dataset, never filtered by the map or the dashboard filters; every city is included, no minimum group size is applied, and ties share a rank (competition ranking on unrounded values). Validation results are in `docs/VALIDATION.md` (rerun with `python3 scripts/validate_official_q1_q3.py`, which needs pandas).
 - **Official Q4–Q6 (by campus area = `university`):** same fixed, unfiltered pattern. Q4: median valid-price sale in 2024 vs 2025 (year from `sale_date`), change = (2025 − 2024) ÷ 2024 × 100. Q5: days on market = `contract_date − list_date` on valid-price sales with both dates (missing dates excluded, never 0). Q6 (official formula): property-tax burden (%) = SUM(`tax_annual_amount`) ÷ SUM(`sale_price`) × 100 per campus area, with both sums over the same qualifying sales: price $10,000–$5,000,000, tax not missing, tax > 0 and tax < 10% of the sale price (34,683 of 35,371 valid-price sales qualify). It is a ratio from the recorded data, not a statutory tax rate. Check with `python3 scripts/validate_official_q4_q6.py`.
 - **Official interactive Q7–Q10:** each question has its own inputs and reset; changing them never alters Q1–Q6. Inputs and thresholds are inclusive, there is no minimum sample size, and every tie is reported. Q7: median valid-price sale by city for homes with **exactly** N bedrooms (any bed count in the data, 1–16, 30, 31 or 34); a city with no such sale is shown as "unavailable", never $0. Q8: median days on market by city for valid-price sales inside the chosen price range that have both dates; amounts outside $10,000–$5,000,000 are intersected with that range and the page says so; if the minimum exceeds the maximum the page shows "Minimum price must not exceed maximum price." and hides the results until the range is fixed (inputs are kept, never swapped). Q9: sales per month for a city and year from every row with a `sale_date`, **at any price**; months outside the data's coverage are marked as such, not as zero. Q10: for a campus area, valid-price sales with price ≤ budget and beds ≥ N; reports the median `miles_to_campus` (missing distances would be left out of the median but kept in the count) and the number of qualifying sales, with a 0.5-mile histogram and a local map. Check with `python3 scripts/validate_official_q7_q10.py`.
-- **Q10 local map:** state and county outlines from us-atlas 3.0.1 (U.S. Census Bureau cartographic boundary files, ISC licence), stored in `vendor/`; the county file loads only when the map nears the screen. No street map, tile service or API key, and no campus landmark markers yet (they will be added only with verified coordinates). Distances are never measured on the map.
-- **Dashboard filters (Round 2A):** one filter panel at the top of the geographic dashboard drives the main map, the four selection KPIs, the city price chart and the price distribution. It never changes Q1–Q10 or E1–E9.
+- **Q10 local map:** state and county outlines from us-atlas 3.0.1 (U.S. Census Bureau cartographic boundary files, ISC licence), stored in `vendor/`; the county file loads only when the map nears the screen. No street map, tile service or API key. Campus landmark markers are deferred: the data description names only 8 of the 11 landmarks behind `miles_to_campus` and gives no coordinates, so markers could not be verified against the points the distances use. Distances are never measured on the map.
+- **Dashboard filters (Round 2A):** one filter panel in the Explore view drives the main map, the four selection KPIs, the city price chart and the price distribution. It never changes Q1–Q10.
   - **Basic filters:** campus area, city and state (kept consistent: a city sets its campus; changing the campus clears a city from another campus), sale year (sales without a `sale_date` only match "Any year"), exact bedroom count (every count in the data), and sale price within the valid $10,000–$5,000,000 range.
   - **Advanced filters (collapsible; a badge counts hidden active filters):**
     - living area (`living_area_sqft`, log slider, 4–15,658 sq ft);
@@ -67,14 +74,16 @@ https://jiisuuann.github.io/campustown-home-sales-claude/ (after the Part 2 pull
     With no matches, the count reads 0 and the medians read "Unavailable".
   - **Check:** `python3 scripts/validate_dashboard_filters.py`.
 - **Shareable links (Round 2B):** the address bar always holds the dashboard filters that differ from the defaults. That includes the advanced filters, for example `?city=Davis, CA&beds=3&area=1000..3000&garage=yes`, with ranges written as `min..max`. Opening the link restores the same filters, selection and results. **Copy link** copies it, and if the clipboard is blocked the page shows the link in a box to copy by hand. Unrecognised values (an unknown city, a bed count not in the data, a malformed range, a feature value other than any/yes/no/unknown) are ignored and listed on the page, never guessed. A city that conflicts with the campus in the link wins, and the page says so. A reversed range is restored as typed and pauses the results, as on the page. The page's `#anchor` is kept.
-- **Geographic comparison (Round 2B):** two cities or two campus areas side by side, each with the four dashboard KPIs, a paired-bar chart (one scale per KPI) and a table with B − A differences. Both sides use identical rules: valid prices plus the dashboard's non-geographic filters. The campus/city selection is not used, and Q1–Q10 and E1–E9 are never affected. A side with no matching sales shows 0 and "Unavailable". Check with `python3 scripts/validate_comparison.py`.
+- **Geographic comparison (Round 2B):** two cities or two campus areas side by side, each with the four dashboard KPIs, a paired-bar chart (one scale per KPI) and a table with B − A differences. Both sides use identical rules: valid prices plus the dashboard's non-geographic filters. The campus/city selection is not used, and Q1–Q10 are never affected. A side with no matching sales shows 0 and "Unavailable". Check with `python3 scripts/validate_comparison.py`.
 - **Sortable tables (Round 2B):** every analytical table header is a button that sorts ascending, then descending, and shows its state with `aria-sort` and ▲/▼.
   - Numbers sort as numbers (including $, %, − and "mi" values).
   - Missing values ("—", "–", "unavailable", "no result") always go last.
   - Months, periods, bands and eras sort in their natural order.
   - Total and "All cities" rows stay at the bottom.
   - The sort is kept when a table redraws. Sorting only changes the display order, never a result.
-- **Exploratory E1–E9 only:** groups with fewer than 10 sales are shown faded and never chosen as an answer. This rule does not apply to Q1–Q10.
+- **Visual design (design rounds 2 and 3):** monochrome light and dark themes; data marks keep at least 3:1 contrast and differ by lightness, outline or dash rather than colour. Text uses Inter and JetBrains Mono from Google Fonts, with system fonts as a fallback. The landing page's dotted map is drawn from the us-atlas state outlines (contiguous U.S., Albers equal-area) and each city's median sale coordinates.
+- **Insights essays:** to add an essay, replace the placeholder title and paragraph inside `#essay-1` or `#essay-2` (`<div class="essay-body">`) in `index.html`.
+- **Site structure (design round 1):** six views (Overview, Explore, Compare, Analysis, Insights, Methods) chosen by the address's `#view`, with a sidebar on wide screens and a menu drawer on phones. `#q1`–`#q10` open Analysis at that question, and older anchors (`#geo`, `#official`, `#notes`) still work. Filters stay in the query string, so a shared link restores both the filters and the view. Data tables are collapsible; each summary shows its row count. The exploratory analyses E1–E9 from Part 2 were removed from the final site; their code and history remain in Git.
 - **Days on market** = `contract_date − list_date`, only on rows with both dates; a blank is never treated as 0.
 - `home_type` is not used. Repeated street addresses are kept (rows are keyed by `listing_id`).
 - **Rebuilding the data file:** `python3 scripts/build_dashboard_data.py` (standard library only) rewrites `data/dashboard_sales.json` from the CSV.

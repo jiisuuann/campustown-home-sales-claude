@@ -492,3 +492,69 @@ Empty sides (Newberry, UC Davis) show 0 and "Unavailable", never $0.
 **Not tested:**
 - Safari, Firefox, touch devices and screen readers. The live site is checked only through the Pages deployment status.
 - Clipboard behaviour in browsers other than Chromium.
+
+## Round 4 — 2026-12-16: final design rounds 4A–4C (structure, visual identity, polish)
+
+**Scope:** layout, styling and navigation only. No calculation, rule or data file changed. The SHA-256 hashes of all five dataset files are unchanged.
+
+**Method:**
+- The earlier Playwright checks were re-run against the redesigned page after each round. The site now shows one view at a time and collapses its tables, so these calculation checks run with a test-only preload that shows every view and opens every table. That lets them reach the same controls as before; the page itself is not modified.
+- A new check runs without the preload and tests the real navigation, layout and accessibility.
+
+**Regression after round 4C (final code; same results after 4A and 4B):**
+
+| Check | Values / checks | Failures |
+|---|---:|---:|
+| Official Q1–Q3 vs pandas | 234 | 0 |
+| Official Q4–Q6 vs pandas (plus Q1–Q3 again) | 231 (+234) | 0 |
+| Official Q7–Q10, interaction and regression | 1,820 | 0 |
+| Explore filters (29 combinations) and interaction | 1,211 | 0 |
+| Round 2B: comparison, shared links, sorting | 357 | 0 |
+| New: views, navigation, layout and accessibility | 57 | 0 |
+
+The two old "E1–E9 charts render" checks were replaced with "E1–E9 are absent", because E1–E9 were removed on purpose.
+
+**New checks (all PASS):**
+- **Views:**
+  - Six views exist, and only one is shown at a time.
+  - Each sidebar link shows its view and sets `aria-current` and the breadcrumb.
+  - The Overview KPIs are computed, and the question index lists Q1–Q10 in order.
+- **Q links:**
+  - A Q link opens Analysis with that question at the top.
+  - Old and unknown hashes resolve: `#geo` → Explore, `#notes` → Methods, `#official` and `#e3` → Analysis, unknown → Overview.
+- **Charts:** charts in a newly shown view are drawn at their container's width.
+- **Tables:**
+  - The Q1 table starts collapsed with "18 rows" in its summary, opens, and still sorts.
+  - The comparison table starts open.
+- **Shared links:**
+  - `?city=Davis, CA&beds=3&garage=yes#compare` opens Compare with the filters restored.
+  - Moving between views keeps the filters in the URL.
+  - The Explore count matches the restored state.
+- **Phone (390 px):**
+  - The menu button opens the drawer and sets `aria-expanded`.
+  - Escape closes it, and following a link navigates and closes it.
+  - No view scrolls horizontally.
+- **Scroll-spy:**
+  - Opening `#q8` and scrolling marks Q8 in the breadcrumb and sub-navigation.
+  - Scrolling to Q3 marks Q3, and the address is not changed.
+- **Accessibility and wording:**
+  - Q links have the question text as their accessible name.
+  - No stale wording ("town marker", "dashboard filter panel", "E1–E9", "quarters are partial").
+  - The skip link is the first focusable element and moves focus to the content without changing the view or the filters.
+- **Landing map:** more than 3,000 land dots and 18 city dots.
+- **Recorded map-contrast issue:** measured from the rendered page with the University of Georgia selected. Lightest price dot vs the selected, other-data and other state fills: light 3.91, 3.26 and 3.58:1; dark 4.81, 3.60 and 4.42:1. All are at least 3:1; before, it was 1.59:1 in light mode and 1.89:1 in dark mode.
+- No console errors and no duplicate IDs.
+
+**Screenshots reviewed:** every view in light and dark at 1400 px, every Q card in both themes, and the main views at 390 px.
+
+**Issues found by these checks and fixed:**
+- Jumping to a question from another view glided across the whole page and landed under the sticky bars.
+- The skip link re-routed to Overview.
+- A deep link to Q8 was first marked as Q7 by the scroll-spy.
+- The Copy-link fallback box showed although hidden (a Round 2B CSS bug).
+- The comparison KPI cards' footer was inset.
+
+**Not tested:**
+- Safari, Firefox, real touch devices and screen readers.
+- The live site after merge (this PR is not merged yet).
+- How the Google-hosted fonts look in each browser. The tests run with whatever fonts load in headless Chromium; offline, the system fallback fonts are used.

@@ -251,3 +251,87 @@ Recorded after Round 2A was approved and merged (PR #5, merge commit `735abce`).
 
 - Safari, Firefox, touch devices and screen readers.
 - The pending design items above (map contrast when zoomed, campus landmark markers) are still open and were not changed in this round.
+
+## 2026-12-16: Design round 1 (4A) — information architecture
+
+Goal: turn the long single page into a housing analytics application with six views, sidebar navigation and easy access to Q1–Q10. No calculation was changed.
+
+| Area | Decision |
+|---|---|
+| Views | Overview (landing), Explore, Compare, Analysis, Insights, Methods. One view is visible at a time, chosen by the address hash (`#explore` and so on). The browser's back and forward buttons move between views. |
+| Q1–Q10 | Analysis holds Q1–Q10 unchanged and in order, grouped as Price (Q1–Q3), Market (Q4–Q6) and Interactive (Q7–Q10). They are reachable from a sticky sub-navigation, the sidebar's Q1–Q10 grid, the Overview's numbered question index and direct links (`#q7`). |
+| Old links | `#geo` and `#distribution` open Explore, `#official` and `#questions` open Analysis, and `#notes` opens Methods. `#e1`–`#e9` open Analysis. An unknown hash opens Overview. |
+| Shared links | Filters stay in the query string and the view in the hash, so `?city=Davis, CA&beds=3#compare` restores both. The URL code is unchanged; it already kept the hash. |
+| E1–E9 | Removed from the page (HTML, rendering code and the E-only chart helpers `pairBar`, `vBar` and `lineChart`). They remain in Git history (for example commit `735abce`). Their rule (fade groups under 10 sales) applied only to them, so no official figure changes. |
+| KPI placement | Explore: filters first, then a full-width row of the four selection KPIs with the selection name, then the map and city chart side by side, then the price distribution. Overview: four dataset KPIs, all computed in the browser. |
+| Tables | Every analytical table sits in a collapsible "Data table" panel whose summary shows the live row count. Tables start collapsed, except the four-row comparison table. Each card now stacks its answer, chart and table in one column. |
+| Rendering | Charts measure their container, so a view's charts are redrawn when it is shown and on resize. Hidden views are not redrawn. |
+| Phone and tablet | Below 960 px the sidebar becomes a drawer opened by a menu button: `aria-expanded` is set, Escape and the backdrop close it, and following a link closes it. |
+| Insights | Two essay placeholders, `#essay-1` and `#essay-2`, ready for the essays the user will supply. No essay text was written. |
+
+### Issues found and fixed
+
+- The Copy-link fallback box showed even when hidden, because `.fp-copy-fallback { display: flex }` overrode the `hidden` attribute (a Round 2B bug, only visible once the layout changed). A global `[hidden] { display: none !important }` fixes it.
+- Jumping to `#q7` from another view scrolled smoothly across the whole page and landed too low. It now jumps instantly when the view changes and stops just below the sticky bars.
+
+### Checks
+
+- The earlier browser checks (Q1–Q3, Q4–Q6, Q7–Q10, dashboard and Round 2B) were run with a test-only preload that shows every view and opens every table, so they can reach controls exactly as before. Their only failures were the old "E1–E9 render" checks, which were replaced with "E1–E9 are absent".
+- A new navigation check (`check4.js`, no preload) covers the views, the sidebar, breadcrumbs, Q links, old links, collapsible tables, restoring a shared link with its view, the phone drawer and horizontal scroll at 390 px. 47 checks, 0 failures.
+
+## 2026-12-16: Design round 2 (4B) — visual identity
+
+Goal: follow the two reference images (a monochrome analytics dashboard and a minimal editorial landing page) without losing any data distinction. No calculation was changed.
+
+| Area | Decision |
+|---|---|
+| Palette | Monochrome role tokens for light and dark. **Ink** marks answers, highlights and selections. **Series 1** (dark grey) is place A, the median, "moved up" and the Q9 line. **Series 2 / base bars** (mid grey) are place B, the mean, "moved down" and unhighlighted bars. In light mode on white, ink is 18.9:1, series 1 11.2:1 and series 2 3.4:1, and series 1 vs series 2 is 3.3:1. In dark mode on #171716 they are 16.3:1, 11.8:1 and 3.9:1, with 3.05:1 between the series. |
+| Data distinctions without hue | Third categories use outlines or dashes. Q4 declines are outlined bars. The Explore histogram's "above the limit" bar is dashed and outlined. The Q5 slowest box is dashed. Q3 "moved down" slopes are dashed. The Q2 mean is a hollow dot. Q9 months are hollow (partial months dashed) and the busiest month is solid. Legends draw outline and dashed swatches to match. |
+| Typography | Inter for text, and JetBrains Mono for kickers, KPI labels and values, table headers, axis labels and question numbers. Both load from Google Fonts with system fallbacks, so the site still renders offline. |
+| Surfaces | White cards on a warm-grey page, 1 px borders, 12 px radius and a near-invisible shadow (none in dark mode). The coloured top rules on panels and question cards were removed. KPI cards follow the reference: a mono uppercase label, a mono value and a footer band. Segmented controls are pills, and slider tracks are 2 px ink lines. |
+| Landing page | An editorial hero. A centred two-tone headline (grey first line, ink second) and a dark pill call to action sit above a dotted map. The map's grid of 3,363 dots covers the contiguous U.S. in an Albers equal-area projection; a dot is kept only where its grid point falls on land in the us-atlas outlines (tested on an off-screen canvas). Solid dots are the 18 cities, placed at the median coordinates of their sales, with area proportional to valid-price sales. They are focusable, with tooltips. A bottom row gives facts on the left, a line of text in the middle and a "[ Start exploring → ]" link on the right. All figures are computed in the browser. |
+| Main map | Neutral state fills, with the selected state outlined in ink. City markers are ink, and the active marker is a ring. Sale dots use a 5-step grey price ramp (light = cheaper in light mode; reversed in dark mode). |
+
+### Recorded map-contrast issue: resolved
+
+The pending item "Map contrast when zoomed in" (see the pending-items table above) is resolved. Before, the lightest price dot (#cde2fb) sat on the selected-state fill (#86b6ef) at 1.59:1 in light mode, and #104281 on #2f6db8 at 1.89:1 in dark mode. Now the lightest ramp step keeps at least 3:1 against every fill it can sit on:
+
+| Theme | Lightest dot | Selected state | Other data state | Other state |
+|---|---|---|---|---|
+| Light | #7a7a75 | #f4f4f1: 3.85:1 | #e0e0dc: 3.26:1 | #eaeae6: 3.58:1 |
+| Dark | #8a8a84 | #1e1e1c: 4.6:1 or more | #343431: 3.6:1 | #252523: 4.4:1 |
+
+The selected state also gets an ink outline, so it stays identifiable now that its fill is light. The campus-landmark item remains pending; it is assessed in design round 3.
+
+### Checks
+
+- All earlier browser checks and the navigation check were re-run after the restyle (see the Round 4 entry in `docs/VALIDATION.md`).
+- Light and dark screenshots of every view and of each of Q1–Q10 were reviewed. One follow-up fix came from that review: the comparison KPI cards kept an old inner padding, which inset their new footer band. Small legend fixes (Q2 mean swatch, "no change" slopes) were also made.
+
+## 2026-12-16: Design round 3 (4C) — interaction and polish
+
+Goal: refine navigation, tables, phone layouts and accessibility; settle the campus-landmark item; correct outdated wording. No calculation was changed.
+
+| Area | Decision |
+|---|---|
+| Navigation | A scroll-spy in Analysis marks the question at the top of the screen in the sub-navigation, the sidebar grid and the breadcrumb (for example "Analysis · Q8"), without changing the address. Q links carry the question text as an accessible name and tooltip. On phones the sub-navigation is one scrollable row of Q1–Q10 without group labels. |
+| Skip link | "Skip to content" is the first focusable element. It now moves focus to the current view without changing the address. Before, its `#main` hash re-routed to Overview: a bug in round 1, found by the new keyboard check. |
+| Tables | Zebra rows, row hover, slightly larger cells and a bold caption. On screens 700 px wide or less, the first column stays fixed while a wide table scrolls sideways. Larger sort and Q-link targets on touch screens. |
+| Phone layouts | Full-width Copy link and Reset buttons, a stacked selection header, smaller KPI values and headings, and segmented buttons that never wrap. |
+| Wording | "Dashboard filters" became "Explore filters", "town" became "city" in the interface, "All 18 college towns" became "All 18 cities", and messages that pointed to "the dashboard filter panel" or "the filters above" now name the Explore view. Methods no longer mentions E1–E9 or quarters. README updated: live-site line, views, visual design, how to add the essays, and the landmark decision. |
+| Insights | Two placeholders, `#essay-1` and `#essay-2`, each with a title, a pending paragraph and room for the user's essay. README explains where to paste them. |
+
+### Campus landmark markers: deferred (pending item 2)
+
+Markers were to be added only with verified, documented coordinates. `docs/data_description_sheet.md` names 8 of the 11 landmarks behind `miles_to_campus` (for example Foellinger Auditorium, the Diag, Bascom Hill and Century Tower). For Georgia, Virginia and Penn State it says only "each university's reference point", and it gives no coordinates for any of them. Markers drawn from outside sources could therefore not be shown to match the points the distances were measured from. Inferring the points from the data, for example by trilateration from `miles_to_campus`, would be an estimate, which the project rules forbid. Following the instruction to prioritise required features, the item stays pending: the empty `CAMPUS_LANDMARKS` hook and its comment explain what is needed.
+
+### Pending design items after the final rounds
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Map contrast when zoomed in | Resolved in design round 2 (measured ≥ 3:1 in both themes; automated check added). |
+| 2 | Campus landmark markers | Deferred (see above). |
+
+### Checks
+
+See `docs/VALIDATION.md`, "Round 4": all earlier browser checks still pass, and a new navigation, layout and accessibility check passes 57 of 57.
