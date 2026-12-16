@@ -583,3 +583,7 @@ The two old "E1–E9 charts render" checks were replaced with "E1–E9 are absen
 **Not tested:** Safari, Firefox, real touch devices and screen readers; the live site (the PR is not merged).
 
 **Re-run after the approved wording change in Essay 2:** the same Insights check passes, 375 of 375 (word counts 267 and 283).
+
+## Submission finalization — 2026-12-16
+
+Documentation-only change; one code comment in `js/app.js` was edited. Smoke regression on the final code: Q1–Q3 vs pandas 234/234, navigation, layout and accessibility 57/57, Insights 375/375. The SHA-256 hashes of all five dataset files are unchanged.

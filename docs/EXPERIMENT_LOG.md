@@ -374,3 +374,7 @@ See `docs/VALIDATION.md`, "Insights essays".
 ### Revision after review
 
 The user approved both essays and changed one sentence of Essay 2: "Based on this history, the proposed approach is a hybrid one." became "Based on this experience, I prefer a hybrid approach." The stated preference is the user's own wording, so it replaces the agent's neutral "proposal" phrasing above. Essay 2 is now 283 words.
+
+## 2026-12-16: Submission finalization
+
+Documentation only. The README template title and its "Start here" section were replaced with a final description of the six views, Q1–Q10, P1–P2, the data rules, the implementation, the validation scripts and the tools used (Claude Code with Claude Opus 5.5). `scripts/README.md` now lists every script. The site's design, calculations and data files are unchanged.

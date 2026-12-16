@@ -1361,6 +1361,35 @@
 - **Checked:** the Insights check passes again (375 checks, 0 failures; word counts 267 and 283).
 - **Status:** PR #8 merged with a merge commit; session branch kept.
 
+## 2026-12-16: Submission finalization (Part 5)
+
+- **Asked (verbatim):**
+
+  ```text
+  Finalize the repository for submission according to Part 5 of the assignment.
+
+  * Replace the README template title with "College-Town Home Sales" and remove the entire "Start here" section.
+  * Update outdated descriptions to match the final six-view site, Q1–Q10, P1–P2, data rules, and implementation.
+  * Clearly identify Claude Code and the exact model used.
+  * Keep the live site link and relevant documentation links.
+  * Preserve all development logs, validation records, datasets, and commit history.
+  * Commit as `docs: finalize submission`, merge, and confirm deployment.
+
+  Do not change the website design or analytical functionality. I will rename the repository separately.
+  ```
+
+- **Produced:**
+  - README rewritten for submission: the title is "College-Town Home Sales", and the template's "Start here" section and the empty "Who did what" placeholder are removed.
+  - New README sections describe the six views, Q1–Q10 with the rows each question uses, the P1–P2 essays, the data rules, the implementation and how the numbers are checked, with links to the documentation. The live site link is kept.
+  - The README names the agent and model: Claude Code (Anthropic) using Claude Opus 5.5, in one cloud session on `claude/eager-dirac-vqyqvr`. It notes that the first Part 1 chart predates this session.
+  - `scripts/README.md` now lists every script. The header comment of `js/app.js` was updated.
+  - No design, calculation, dataset or log content was changed.
+- **Checked:**
+  - The model was read from the session's own metadata (configured and last-served model are the same).
+  - Every number in the README is one already validated in `docs/VALIDATION.md`.
+  - The Q1–Q3 (234), navigation (57) and Insights (375) checks still pass, and the dataset hashes are unchanged.
+- **Status:** merged into main.
+
 Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
 
 Copy this outline for each entry:
