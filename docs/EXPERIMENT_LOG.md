@@ -251,3 +251,30 @@ Recorded after Round 2A was approved and merged (PR #5, merge commit `735abce`).
 
 - Safari, Firefox, touch devices and screen readers.
 - The pending design items above (map contrast when zoomed, campus landmark markers) are still open and were not changed in this round.
+
+## 2026-12-16: Design round 1 (4A) — information architecture
+
+Goal: turn the long single page into a housing analytics application with six views, sidebar navigation and easy access to Q1–Q10. No calculation was changed.
+
+| Area | Decision |
+|---|---|
+| Views | Overview (landing), Explore, Compare, Analysis, Insights, Methods. One view is visible at a time, chosen by the address hash (`#explore` and so on). The browser's back and forward buttons move between views. |
+| Q1–Q10 | Analysis holds Q1–Q10 unchanged and in order, grouped as Price (Q1–Q3), Market (Q4–Q6) and Interactive (Q7–Q10). They are reachable from a sticky sub-navigation, the sidebar's Q1–Q10 grid, the Overview's numbered question index and direct links (`#q7`). |
+| Old links | `#geo` and `#distribution` open Explore, `#official` and `#questions` open Analysis, and `#notes` opens Methods. `#e1`–`#e9` open Analysis. An unknown hash opens Overview. |
+| Shared links | Filters stay in the query string and the view in the hash, so `?city=Davis, CA&beds=3#compare` restores both. The URL code is unchanged; it already kept the hash. |
+| E1–E9 | Removed from the page (HTML, rendering code and the E-only chart helpers `pairBar`, `vBar` and `lineChart`). They remain in Git history (for example commit `735abce`). Their rule (fade groups under 10 sales) applied only to them, so no official figure changes. |
+| KPI placement | Explore: filters first, then a full-width row of the four selection KPIs with the selection name, then the map and city chart side by side, then the price distribution. Overview: four dataset KPIs, all computed in the browser. |
+| Tables | Every analytical table sits in a collapsible "Data table" panel whose summary shows the live row count. Tables start collapsed, except the four-row comparison table. Each card now stacks its answer, chart and table in one column. |
+| Rendering | Charts measure their container, so a view's charts are redrawn when it is shown and on resize. Hidden views are not redrawn. |
+| Phone and tablet | Below 960 px the sidebar becomes a drawer opened by a menu button: `aria-expanded` is set, Escape and the backdrop close it, and following a link closes it. |
+| Insights | Two essay placeholders, `#essay-1` and `#essay-2`, ready for the essays the user will supply. No essay text was written. |
+
+### Issues found and fixed
+
+- The Copy-link fallback box showed even when hidden, because `.fp-copy-fallback { display: flex }` overrode the `hidden` attribute (a Round 2B bug, only visible once the layout changed). A global `[hidden] { display: none !important }` fixes it.
+- Jumping to `#q7` from another view scrolled smoothly across the whole page and landed too low. It now jumps instantly when the view changes and stops just below the sticky bars.
+
+### Checks
+
+- The earlier browser checks (Q1–Q3, Q4–Q6, Q7–Q10, dashboard and Round 2B) were run with a test-only preload that shows every view and opens every table, so they can reach controls exactly as before. Their only failures were the old "E1–E9 render" checks, which were replaced with "E1–E9 are absent".
+- A new navigation check (`check4.js`, no preload) covers the views, the sidebar, breadcrumbs, Q links, old links, collapsible tables, restoring a shared link with its view, the phone drawer and horizontal scroll at 390 px. 47 checks, 0 failures.

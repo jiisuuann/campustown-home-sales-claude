@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Interactive dashboard of 35,442 home sales in 18 U.S. college towns: a map, price distributions and nine analysis questions, computed in the browser from the College-town home sales dataset.">
+  <meta name="description" content="Housing analytics for home sales in U.S. college towns: an interactive map, filters, a two-place comparison and the official questions Q1–Q10, all computed in the browser from the College-town home sales dataset.">
   <title>College-Town Home Sales</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1 1 7h2v8h4v-5h2v5h4V7h2z' fill='%232a78d6'/%3E%3C/svg%3E">
   <script>
@@ -13,35 +13,67 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#top">College-Town Home Sales <span>· Part 2</span></a>
-    <nav class="topnav" aria-label="Sections">
-      <a href="#geo">Map</a><a href="#overview">Overview</a><a href="#compare">Compare</a>
-      <a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a>
-      <a href="#questions">Exploratory E1–E9</a><a href="#notes">Data notes</a>
-    </nav>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Site navigation">
+      <a class="sb-brand" href="#overview"><span class="sb-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 16 16"><path d="M8 1.5 1.5 7h1.8v7.5h3.6V10h2.2v4.5h3.6V7h1.8z" fill="currentColor"/></svg></span><span><b>College-Town Home Sales</b><small>Housing analytics</small></span></a>
+      <nav class="sb-nav" aria-label="Views">
+        <p class="sb-label">Views</p>
+        <a href="#overview" data-view="overview"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7 8 2.5 13.5 7v6.5h-4v-4h-3v4h-4z"/></svg><span>Overview</span></a>
+        <a href="#explore" data-view="explore"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 3.5 5.5 2l5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5z"/><path d="M5.5 2v10.5M10.5 3.5V14"/></svg><span>Explore</span></a>
+        <a href="#compare" data-view="compare"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="3" width="5" height="10" rx="1"/><rect x="9.5" y="3" width="5" height="10" rx="1"/></svg><span>Compare</span></a>
+        <a href="#analysis" data-view="analysis"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13.5h12M4 11V7.5M8 11V3.5M12 11V6"/></svg><span>Analysis</span></a>
+        <a href="#insights" data-view="insights"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h7l3 3v8H3z"/><path d="M5.5 7.5h5M5.5 10h5"/></svg><span>Insights</span></a>
+        <a href="#methods" data-view="methods"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 7.5v3.5M8 5h.01"/></svg><span>Methods</span></a>
+      </nav>
+      <nav class="sb-qnav" aria-label="Official questions Q1–Q10">
+        <p class="sb-label">Official questions</p>
+        <div class="sb-q"><a href="#q1" data-q="q1">Q1</a><a href="#q2" data-q="q2">Q2</a><a href="#q3" data-q="q3">Q3</a><a href="#q4" data-q="q4">Q4</a><a href="#q5" data-q="q5">Q5</a><a href="#q6" data-q="q6">Q6</a><a href="#q7" data-q="q7">Q7</a><a href="#q8" data-q="q8">Q8</a><a href="#q9" data-q="q9">Q9</a><a href="#q10" data-q="q10">Q10</a></div>
+      </nav>
+      <p class="sb-foot">Every figure is computed in your browser from the dataset.</p>
+    </aside>
+    <div class="sb-backdrop" id="sb-backdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="#overview">Home Sales</a><span aria-hidden="true">›</span><span id="crumb-view" aria-current="page">Overview</span></nav>
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark theme">
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg><span id="theme-text">Dark</span>
     </button>
-  </header>
+      </header>
 
-  <main id="top">
-    <section class="hero" aria-labelledby="hero-title">
-      <span class="kicker">Home sales near 11 university campuses · 2023–2026</span>
-      <h1 id="hero-title">What homes sell for in America's college towns</h1>
-      <p id="hero-text">Loading the dataset…</p>
-    </section>
+      <main id="main" tabindex="-1">
+        <!-- View 1: Overview (landing) -->
+        <section class="view" id="overview" data-view="overview" aria-labelledby="overview-h">
+          <div class="hero">
+            <div class="hero-copy">
+              <span class="kicker" id="hero-kicker">Housing analytics</span>
+              <h1 id="overview-h" tabindex="-1"><span class="h1-soft">What homes sell for</span> in America's college towns</h1>
+              <p id="hero-text">Loading the dataset…</p>
+              <div class="hero-cta"><a class="btn btn-solid" href="#explore">Explore the data</a><a class="btn" href="#analysis">Official questions Q1–Q10</a></div>
+            </div>
+          </div>
+          <div class="kpis kpi-row" id="ov-kpis" aria-label="Dataset at a glance"></div>
+          <h2 class="section-label">Views</h2>
+          <div class="view-cards">
+            <a class="card view-card" href="#explore"><span class="vc-n">01</span><b>Explore</b><span>Filter every sale by place, year, bedrooms, price and features. The map, KPIs, city chart and price distribution follow your filters, and the link can be shared.</span></a>
+            <a class="card view-card" href="#compare"><span class="vc-n">02</span><b>Compare</b><span>Put two cities or two campus areas side by side, with the same rules and filters on both sides.</span></a>
+            <a class="card view-card" href="#analysis"><span class="vc-n">03</span><b>Analysis</b><span>The official questions Q1–Q10: six fixed answers from the full dataset and four that respond to your inputs.</span></a>
+            <a class="card view-card" href="#insights"><span class="vc-n">04</span><b>Insights</b><span>Two short essays on what the results mean.</span></a>
+            <a class="card view-card" href="#methods"><span class="vc-n">05</span><b>Methods</b><span>Which sales are used, how each figure is defined, the data's caveats and how the results were checked.</span></a>
+          </div>
+          <h2 class="section-label">Official questions</h2>
+          <ol class="q-index" id="q-index"></ol>
+        </section>
 
-    <!-- 1. Geographic dashboard -->
-    <section class="slide" id="geo" aria-labelledby="geo-title">
-      <div class="slide-head">
-        <div>
-          <span class="kicker">Geographic dashboard</span>
-          <h2 id="geo-title">Pick a town or campus on the map</h2>
-          <p class="lede">Click a marker or use the filters. The map highlights the state, zooms to the town or campus area and shows each matching sale as a dot shaded by price. The dashboard filters drive this section and the price distribution below; they never change the official questions Q1–Q10 or the exploratory analyses E1–E9, which keep their own controls.</p>
-        </div>
-      </div>
-
+        <!-- View 2: Explore (dashboard filters, KPIs, map, city chart, price distribution) -->
+        <section class="view" id="explore" data-view="explore" aria-labelledby="explore-h" hidden>
+          <div class="view-head">
+            <span class="kicker">Explore</span>
+            <h2 id="explore-h" tabindex="-1">Explore the sales</h2>
+            <p class="lede">Set the filters, then click a marker or a city bar to select a place. The filters drive this view and the Compare view only; they never change the official questions Q1–Q10.</p>
+          </div>
       <div class="card filter-panel" id="dash-filters" role="region" aria-labelledby="fp-title">
         <div class="fp-head">
           <div>
@@ -84,6 +116,10 @@
         <p class="fp-summary" id="fp-summary" aria-live="polite"></p>
       </div>
 
+      <div class="sel-strip" aria-live="polite">
+        <div class="sel-head"><span class="kicker" id="sel-kicker">Selection</span><h3 class="selection-title" id="sel-title">All cities</h3><p class="sub" id="sel-sub"></p></div>
+        <div class="kpis kpi-row" id="sel-kpis"></div>
+      </div>
       <div class="geo-grid">
         <div class="card map-card">
           <div class="map-toolbar" role="group" aria-label="Map view">
@@ -101,12 +137,6 @@
         </div>
         <div class="side-stack">
           <div class="card">
-            <span class="kicker" id="sel-kicker">Selection</span>
-            <div class="selection-title" id="sel-title">All 18 college towns</div>
-            <p class="sub" id="sel-sub"></p>
-            <div class="kpis" id="sel-kpis"></div>
-          </div>
-          <div class="card">
             <h3>Median sale price by city</h3>
             <p class="sub"><b>Scope: all 18 cities.</b> Uses the year, bedroom, price and advanced filters but <b>not</b> the campus/city selection, which is only highlighted, so you can compare towns. That is why it can differ from the KPIs above, which cover the selected area only. Click a bar to select that city.</p>
             <div class="chart" id="city-chart"></div>
@@ -114,16 +144,9 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <!-- 2. Basic dashboard -->
-    <section class="slide" id="overview" aria-labelledby="ov-title">
-      <div class="slide-head">
-        <div>
-          <span class="kicker">Basic dashboard</span>
-          <h2 id="ov-title">How prices are spread out</h2>
-          <p class="lede" id="ov-lede">Distribution of sale prices for the sales matching the dashboard filters.</p>
-        </div>
+      <article class="card q-card" id="distribution" aria-labelledby="dist-t">
+        <div class="q-head"><span class="kicker">Price distribution</span><h3 id="dist-t">How prices are spread out</h3>
+          <p class="sub" id="ov-lede">Distribution of sale prices for the sales matching the dashboard filters.</p></div>
         <div class="filters" role="group" aria-label="Distribution options">
           <div class="field"><label for="ov-bin">Bin width</label>
             <select id="ov-bin"><option value="25000">$25,000</option><option value="50000" selected>$50,000</option><option value="100000">$100,000</option></select></div>
@@ -131,24 +154,24 @@
             <select id="ov-cap"><option value="1000000">$1,000,000</option><option value="1500000" selected>$1,500,000</option><option value="2500000">$2,500,000</option></select></div>
           <button class="icon-btn" id="ov-reset" type="button">↺ Reset</button>
         </div>
-      </div>
-      <div class="q-body card" style="padding:1.15rem">
+        <div class="q-body">
         <div>
           <div class="answer" aria-live="polite"><div class="big" id="ov-big"></div><p class="say" id="ov-say"></p></div>
           <div class="chart" id="ov-chart"></div>
           <p class="note">The last bar collects every sale above the chosen limit. Dashed line: median.</p>
         </div>
-        <div><div class="table-wrap"><table id="ov-table"></table></div></div>
+        <div><details class="data-table"><summary><span>Data table</span><span class="dt-meta"></span></summary><div class="table-wrap"><table id="ov-table"></table></div></details></div>
       </div>
-    </section>
+      </article>
+        </section>
 
-    <!-- 2b. Geographic comparison: two places, same rules, the dashboard's non-geographic filters -->
-    <section class="slide" id="compare" aria-labelledby="cmp-title">
-      <div class="slide-head"><div>
-        <span class="kicker">Geographic comparison</span>
-        <h2 id="cmp-title">Compare two places side by side</h2>
-        <p class="lede">Pick two cities or two campus areas. Both sides use exactly the same rules: valid prices ($10,000–$5,000,000) and the dashboard's <b>non-geographic</b> filters (sale year, bedrooms, price and advanced filters). The campus/city selection in the filter panel is not used here, and this comparison never changes Q1–Q10 or E1–E9.</p>
-      </div></div>
+        <!-- View 3: Compare (two places, same rules, the dashboard's non-geographic filters) -->
+        <section class="view" id="compare" data-view="compare" aria-labelledby="cmp-title" hidden>
+          <div class="view-head">
+            <span class="kicker">Compare</span>
+            <h2 id="cmp-title" tabindex="-1">Compare two places side by side</h2>
+            <p class="lede">Pick two cities or two campus areas. Both sides use exactly the same rules: valid prices ($10,000–$5,000,000) and the Explore view's <b>non-geographic</b> filters (sale year, bedrooms, price and advanced filters). The campus/city selection in Explore is not used here, and this comparison never changes Q1–Q10.</p>
+          </div>
       <article class="card q-card" id="cmp" aria-labelledby="cmp-title">
         <div class="filters" role="group" aria-label="Comparison inputs">
           <div class="field"><span class="flabel" id="cmp-mode-l">Compare</span>
@@ -168,20 +191,21 @@
             <h4 class="chart-title">Place A vs place B on each KPI</h4>
             <div class="legend" id="cmp-legend"></div>
             <div class="chart" id="cmp-chart"></div>
-            <div class="table-wrap"><table id="cmp-table"></table></div>
+            <details class="data-table" open><summary><span>Data table</span><span class="dt-meta"></span></summary><div class="table-wrap"><table id="cmp-table"></table></div></details>
             <p class="note" id="cmp-note"></p>
           </div>
         </div>
       </article>
-    </section>
+        </section>
 
-    <!-- 3. Official graded questions: always computed from the full dataset, never filtered -->
-    <section class="slide" id="official" aria-labelledby="off-title">
-      <div class="slide-head"><div>
-        <span class="kicker">Official graded questions</span>
-        <h2 id="off-title">Official questions Q1–Q10</h2>
-        <p class="lede">Q1–Q6 always use the full dataset: the map selection, the exploratory filters and the Q7–Q10 inputs do not change them. Q7–Q10 respond to their own inputs. Every city or campus area is included, no minimum number of sales is applied, and ties are reported.</p>
-      </div></div>
+        <!-- View 4: Analysis (official questions Q1–Q10) -->
+        <section class="view" id="analysis" data-view="analysis" aria-labelledby="off-title" hidden>
+          <div class="view-head">
+            <span class="kicker">Analysis</span>
+            <h2 id="off-title" tabindex="-1">Official questions Q1–Q10</h2>
+            <p class="lede">Q1–Q6 always use the full dataset; the Explore filters and the Q7–Q10 inputs never change them. Q7–Q10 respond to their own inputs. Every city or campus area is included, no minimum number of sales is applied, and ties are reported.</p>
+          </div>
+          <nav class="q-subnav" aria-label="Official questions"><span class="qs-group"><span class="qs-l">Price</span><a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a></span><span class="qs-group"><span class="qs-l">Market</span><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a></span><span class="qs-group"><span class="qs-l">Interactive</span><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a></span></nav>
       <h3 class="group-title" id="price-title">Price analysis · Q1–Q3</h3>
       <div class="q-grid" aria-labelledby="price-title">
 
@@ -190,7 +214,7 @@
             <p class="sub">Valid prices only: $10,000 to $5,000,000, inclusive.</p></div>
           <div class="q-body"><div><div class="answer"><div class="big" id="q1-big"></div><p class="say" id="q1-say"></p></div>
             <h4 class="chart-title" id="q1-ct">Median sale price by city (valid prices)</h4><div class="chart" id="q1-chart"></div></div>
-            <div><div class="table-wrap"><table id="q1-table"></table></div><p class="note">Median of each city's valid-price sales. Ranks are computed on unrounded medians; tied cities share a rank.</p></div></div>
+            <div><details class="data-table"><summary><span>Data table</span><span class="dt-meta"></span></summary><div class="table-wrap"><table id="q1-table"></table></div></details><p class="note">Median of each city's valid-price sales. Ranks are computed on unrounded medians; tied cities share a rank.</p></div></div>
         </article>
 
         <article class="card q-card official" id="q2" aria-labelledby="q2-t">
@@ -199,7 +223,7 @@
           <div class="q-body"><div><div class="answer"><div class="big" id="q2-big"></div><p class="say" id="q2-say"></p></div>
             <h4 class="chart-title" id="q2-ct">Median and mean sale price by city, all rows (sorted by % gap)</h4>
             <div class="legend" id="q2-legend"></div><div class="chart" id="q2-chart"></div></div>
-            <div><div class="table-wrap"><table id="q2-table"></table></div><p class="note">The line joins each city's median to its mean; the label at the right is the gap as a percentage of the median.</p></div></div>
+            <div><details class="data-table"><summary><span>Data table</span><span class="dt-meta"></span></summary><div class="table-wrap"><table id="q2-table"></table></div></details><p class="note">The line joins each city's median to its mean; the label at the right is the gap as a percentage of the median.</p></div></div>
         </article>
 
         <article class="card q-card official" id="q3" aria-labelledby="q3-t">
@@ -208,7 +232,7 @@
           <div class="q-body"><div><div class="answer"><div class="big" id="q3-big"></div><p class="say" id="q3-say"></p></div>
             <h4 class="chart-title" id="q3-ct">Rank by mean sale price: all rows → valid prices</h4>
             <div class="legend" id="q3-legend"></div><div class="chart" id="q3-chart"></div></div>
-            <div><div class="table-wrap"><table id="q3-table"></table></div><p class="note">Change = rank with all rows − rank with valid prices, so ↑ means the city moved up after filtering. Tied means share a rank.</p></div></div>
+            <div><details class="data-table"><summary><span>Data table</span><span class="dt-meta"></span></summary><div class="table-wrap"><table id="q3-table"></table></div></details><p class="note">Change = rank with all rows − rank with valid prices, so ↑ means the city moved up after filtering. Tied means share a rank.</p></div></div>
         </article>
       </div>
 
@@ -221,7 +245,7 @@
           <div class="q-body"><div><div class="answer"><div class="big" id="q4-big"></div><p class="say" id="q4-say"></p></div>
             <h4 class="chart-title" id="q4-ct">Change in median sale price, 2024 → 2025, by campus area</h4>
             <div class="legend" id="q4-legend"></div><div class="chart" id="q4-chart"></div></div>
-            <div><div class="table-wrap"><table id="q4-table"></table></div><p class="note" id="q4-note"></p></div></div>
+            <div><details class="data-table"><summary><span>Data table</span><span class="dt-meta"></span></summary><div class="table-wrap"><table id="q4-table"></table></div></details><p class="note" id="q4-note"></p></div></div>
         </article>
 
         <article class="card q-card official stack" id="q5" aria-labelledby="q5-t">
@@ -230,7 +254,7 @@
           <div class="q-body"><div><div class="answer"><div class="big" id="q5-big"></div><p class="say" id="q5-say"></p></div>
             <h4 class="chart-title" id="q5-ct">Days on market by campus area (box plot, fastest median first)</h4>
             <div class="legend" id="q5-legend"></div><div class="chart" id="q5-chart"></div></div>
-            <div><div class="table-wrap"><table id="q5-table"></table></div><p class="note" id="q5-note"></p></div></div>
+            <div><details class="data-table"><summary><span>Data table</span><span class="dt-meta"></span></summary><div class="table-wrap"><table id="q5-table"></table></div></details><p class="note" id="q5-note"></p></div></div>
         </article>
 
         <article class="card q-card official stack" id="q6" aria-labelledby="q6-t">
@@ -238,12 +262,12 @@
             <p class="sub">Burden (%) = SUM(<code>tax_annual_amount</code>) ÷ SUM(<code>sale_price</code>) × 100, both over the same qualifying sales: price $10,000–$5,000,000, tax recorded, tax &gt; $0 and tax &lt; 10% of the sale price.</p></div>
           <div class="q-body"><div><div class="answer"><div class="big" id="q6-big"></div><p class="say" id="q6-say"></p></div>
             <h4 class="chart-title" id="q6-ct">Property-tax burden: total annual tax as a % of total sale price, by campus area</h4><div class="chart" id="q6-chart"></div></div>
-            <div><div class="table-wrap"><table id="q6-table"></table></div><p class="note" id="q6-note"></p></div></div>
+            <div><details class="data-table"><summary><span>Data table</span><span class="dt-meta"></span></summary><div class="table-wrap"><table id="q6-table"></table></div></details><p class="note" id="q6-note"></p></div></div>
         </article>
       </div>
 
       <h3 class="group-title" id="interactive-title">Interactive analysis · Q7–Q10 (answers follow your inputs)</h3>
-      <p class="group-lede">Each question below has its own controls and reset button. They change only that question; Q1–Q6 above stay fixed.</p>
+      <p class="group-lede">Each question below has its own inputs and reset button. They change only that question; Q1–Q6 stay fixed.</p>
       <div class="q-grid" aria-labelledby="interactive-title">
 
         <article class="card q-card official stack" id="q7" aria-labelledby="q7-t">
@@ -258,7 +282,7 @@
           <p class="plan-caption">Floor-plan icons are simple illustrations of the bedroom count, not real property plans.</p>
           <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="q7-big"></div><p class="say" id="q7-say"></p></div>
             <h4 class="chart-title" id="q7-ct"></h4><div class="chart" id="q7-chart"></div></div>
-            <div><div class="table-wrap"><table id="q7-table"></table></div><p class="note" id="q7-note"></p></div></div>
+            <div><details class="data-table"><summary><span>Data table</span><span class="dt-meta"></span></summary><div class="table-wrap"><table id="q7-table"></table></div></details><p class="note" id="q7-note"></p></div></div>
         </article>
 
         <article class="card q-card official stack" id="q8" aria-labelledby="q8-t">
@@ -279,7 +303,7 @@
           <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="q8-big"></div><p class="say" id="q8-say"></p></div>
             <h4 class="chart-title" id="q8-ct">Days on market by city (box plot, shortest median first)</h4>
             <div class="legend" id="q8-legend"></div><div class="chart" id="q8-chart"></div></div>
-            <div><div class="table-wrap"><table id="q8-table"></table></div><p class="note" id="q8-note"></p></div></div>
+            <div><details class="data-table"><summary><span>Data table</span><span class="dt-meta"></span></summary><div class="table-wrap"><table id="q8-table"></table></div></details><p class="note" id="q8-note"></p></div></div>
         </article>
 
         <article class="card q-card official stack" id="q9" aria-labelledby="q9-t">
@@ -292,7 +316,7 @@
           </div>
           <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="q9-big"></div><p class="say" id="q9-say"></p></div>
             <h4 class="chart-title" id="q9-ct"></h4><div class="legend" id="q9-legend"></div><div class="chart" id="q9-chart"></div></div>
-            <div><div class="table-wrap"><table id="q9-table"></table></div><p class="note" id="q9-note"></p></div></div>
+            <div><details class="data-table"><summary><span>Data table</span><span class="dt-meta"></span></summary><div class="table-wrap"><table id="q9-table"></table></div></details><p class="note" id="q9-note"></p></div></div>
         </article>
 
         <article class="card q-card official stack" id="q10" aria-labelledby="q10-t">
@@ -323,134 +347,48 @@
                 </div>
                 <div class="map-caption local"><span class="legend" id="q10-map-legend"></span><span id="q10-map-note"></span></div></div>
             </div>
-            <div><div class="table-wrap"><table id="q10-table"></table></div><p class="note" id="q10-note"></p></div>
+            <div><details class="data-table"><summary><span>Data table</span><span class="dt-meta"></span></summary><div class="table-wrap"><table id="q10-table"></table></div></details><p class="note" id="q10-note"></p></div>
           </div>
         </article>
       </div>
-    </section>
+        </section>
 
-    <!-- 4. Exploratory analyses (preliminary, not graded) -->
-    <section class="slide" id="questions" aria-labelledby="qs-title">
-      <div class="slide-head"><div>
-        <span class="kicker">Exploratory analyses · not graded</span>
-        <h2 id="qs-title">Exploratory analyses E1–E9</h2>
-        <p class="lede">Preliminary analyses kept for exploration. They are separate from the official questions Q1–Q3 above and use their own rule: groups with fewer than 10 sales are shown faded and never picked as an answer. Filters in an analysis change only that analysis, and each has its own reset button. <b>The dashboard filters at the top of the page do not apply here.</b></p>
-      </div></div>
-      <div class="q-grid">
-
-        <article class="card q-card" id="e1" aria-labelledby="e1-t">
-          <div style="padding:1.15rem 1.15rem .8rem"><span class="kicker">E1 · Budget</span><h3 id="e1-t">Which cities have the most sales within my budget?</h3></div>
-          <div class="filters" role="group" aria-label="E1 filters">
-            <div class="field"><label for="e1-min">Minimum price ($)</label><input id="e1-min" type="number" min="0" step="25000" inputmode="numeric"></div>
-            <div class="field"><label for="e1-max">Maximum price ($)</label><input id="e1-max" type="number" min="0" step="25000" inputmode="numeric"></div>
-            <div class="field"><span class="flabel" id="e1-rank-l">Rank by</span><div class="seg" role="group" aria-labelledby="e1-rank-l" id="e1-rank"><button type="button" data-v="count" aria-pressed="true">Sales count</button><button type="button" data-v="share" aria-pressed="false">Share</button></div></div>
-            <button class="icon-btn reset" type="button" data-reset="e1">↺ Reset E1</button>
+        <!-- View 5: Insights (two essays, added separately) -->
+        <section class="view" id="insights" data-view="insights" aria-labelledby="insights-h" hidden>
+          <div class="view-head">
+            <span class="kicker">Insights</span>
+            <h2 id="insights-h" tabindex="-1">Insights</h2>
+            <p class="lede">Two short essays on what the results mean. They will be added here.</p>
           </div>
-          <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="e1-big"></div><p class="say" id="e1-say"></p></div><div class="chart" id="e1-chart"></div></div>
-            <div><div class="table-wrap"><table id="e1-table"></table></div><p class="note">Share = sales in the budget ÷ all of the city's sales.</p></div></div>
-        </article>
-
-        <article class="card q-card" id="e2" aria-labelledby="e2-t">
-          <div style="padding:1.15rem 1.15rem .8rem"><span class="kicker">E2 · Distance to campus</span><h3 id="e2-t">How does the median price change with distance from campus?</h3></div>
-          <div class="filters" role="group" aria-label="E2 filters">
-            <div class="field"><label for="e2-uni">University</label><select id="e2-uni"></select></div>
-            <button class="icon-btn reset" type="button" data-reset="e2">↺ Reset E2</button>
+          <div class="essay-grid">
+            <article class="card essay" id="essay-1" aria-labelledby="essay-1-t">
+              <span class="kicker">Essay 1</span>
+              <h3 id="essay-1-t">Essay 1</h3>
+              <div class="essay-body"><p class="essay-pending">This essay has not been added yet.</p></div>
+            </article>
+            <article class="card essay" id="essay-2" aria-labelledby="essay-2-t">
+              <span class="kicker">Essay 2</span>
+              <h3 id="essay-2-t">Essay 2</h3>
+              <div class="essay-body"><p class="essay-pending">This essay has not been added yet.</p></div>
+            </article>
           </div>
-          <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="e2-big"></div><p class="say" id="e2-say"></p></div><div class="chart" id="e2-chart"></div></div>
-            <div><div class="table-wrap"><table id="e2-table"></table></div><p class="note">Distance is the dataset's straight-line miles to the campus landmark. Bands with fewer than 10 sales are shown faded.</p></div></div>
-        </article>
+        </section>
 
-        <article class="card q-card" id="e3" aria-labelledby="e3-t">
-          <div style="padding:1.15rem 1.15rem .8rem"><span class="kicker">E3 · Bedrooms</span><h3 id="e3-t">Which city is cheapest for a given number of bedrooms?</h3></div>
-          <div class="filters" role="group" aria-label="E3 filters">
-            <div class="field"><label for="e3-beds">Bedrooms</label><select id="e3-beds"></select></div>
-            <div class="field"><label for="e3-minn">Minimum sales per city</label><select id="e3-minn"><option>1</option><option>5</option><option selected>10</option><option>20</option><option>50</option></select></div>
-            <button class="icon-btn reset" type="button" data-reset="e3">↺ Reset E3</button>
+        <!-- View 6: Methods -->
+        <section class="view" id="methods" data-view="methods" aria-labelledby="notes-title" hidden>
+          <div class="view-head">
+            <span class="kicker">Methods</span>
+            <h2 id="notes-title" tabindex="-1">Methods and data notes</h2>
+            <p class="lede">The rules behind every figure on this site, the data's caveats and how the results were checked.</p>
           </div>
-          <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="e3-big"></div><p class="say" id="e3-say"></p></div><div class="chart" id="e3-chart"></div></div>
-            <div><div class="table-wrap"><table id="e3-table"></table></div><p class="note">Cities with fewer sales than the minimum are listed in the table but not ranked.</p></div></div>
-        </article>
-
-        <article class="card q-card" id="e4" aria-labelledby="e4-t">
-          <div style="padding:1.15rem 1.15rem .8rem"><span class="kicker">E4 · Price per square foot</span><h3 id="e4-t">Which cities cost the most per square foot?</h3></div>
-          <div class="filters" role="group" aria-label="E4 filters">
-            <div class="field"><label for="e4-min">Minimum living area (sq ft)</label><input id="e4-min" type="number" min="0" step="250" inputmode="numeric"></div>
-            <div class="field"><label for="e4-minn">Minimum sales per city</label><select id="e4-minn"><option>1</option><option>5</option><option selected>10</option><option>20</option><option>50</option></select></div>
-            <button class="icon-btn reset" type="button" data-reset="e4">↺ Reset E4</button>
-          </div>
-          <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="e4-big"></div><p class="say" id="e4-say"></p></div><div class="chart" id="e4-chart"></div></div>
-            <div><div class="table-wrap"><table id="e4-table"></table></div><p class="note">Price per sq ft is computed for each sale (price ÷ living area), then the median is taken per city. Sales with no living area or 0 sq ft are left out.</p></div></div>
-        </article>
-
-        <article class="card q-card" id="e5" aria-labelledby="e5-t">
-          <div style="padding:1.15rem 1.15rem .8rem"><span class="kicker">E5 · Trends</span><h3 id="e5-t">How has the median price moved over time?</h3></div>
-          <div class="filters" role="group" aria-label="E5 filters">
-            <div class="field"><label for="e5-city">City</label><select id="e5-city"></select></div>
-            <div class="field"><span class="flabel" id="e5-g-l">Period</span><div class="seg" role="group" aria-labelledby="e5-g-l" id="e5-g"><button type="button" data-v="year" aria-pressed="false">Year</button><button type="button" data-v="quarter" aria-pressed="true">Quarter</button></div></div>
-            <button class="icon-btn reset" type="button" data-reset="e5">↺ Reset E5</button>
-          </div>
-          <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="e5-big"></div><p class="say" id="e5-say"></p></div><div class="chart" id="e5-chart"></div></div>
-            <div><div class="table-wrap"><table id="e5-table"></table></div><p class="note" id="e5-note"></p></div></div>
-        </article>
-
-        <article class="card q-card" id="e6" aria-labelledby="e6-t">
-          <div style="padding:1.15rem 1.15rem .8rem"><span class="kicker">E6 · Mean vs. median</span><h3 id="e6-t">How far apart are the mean and median sale prices?</h3></div>
-          <div class="filters" role="group" aria-label="E6 filters">
-            <div class="field"><label for="e6-city">City</label><select id="e6-city"></select></div>
-            <div class="field"><label for="e6-min">Minimum price ($)</label><input id="e6-min" type="number" min="0" step="25000" inputmode="numeric"></div>
-            <div class="field"><label for="e6-max">Maximum price ($)</label><input id="e6-max" type="number" min="0" step="25000" inputmode="numeric"></div>
-            <button class="icon-btn reset" type="button" data-reset="e6">↺ Reset E6</button>
-          </div>
-          <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="e6-big"></div><p class="say" id="e6-say"></p></div><div class="legend" id="e6-legend"></div><div class="chart" id="e6-chart"></div></div>
-            <div><div class="table-wrap"><table id="e6-table"></table></div><p class="note">A mean above the median means a few expensive sales pull the average up (a right-skewed distribution).</p></div></div>
-        </article>
-
-        <article class="card q-card" id="e7" aria-labelledby="e7-t">
-          <div style="padding:1.15rem 1.15rem .8rem"><span class="kicker">E7 · Features</span><h3 id="e7-t">Do homes with a garage, basement or fireplace sell for more?</h3></div>
-          <div class="filters" role="group" aria-label="E7 filters">
-            <div class="field"><label for="e7-feat">Feature</label><select id="e7-feat"><option value="garage">Garage</option><option value="basement">Basement</option><option value="fireplace">Fireplace</option></select></div>
-            <div class="field"><label for="e7-city">City</label><select id="e7-city"></select></div>
-            <button class="icon-btn reset" type="button" data-reset="e7">↺ Reset E7</button>
-          </div>
-          <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="e7-big"></div><p class="say" id="e7-say"></p></div><div class="legend" id="e7-legend"></div><div class="chart" id="e7-chart"></div></div>
-            <div><div class="table-wrap"><table id="e7-table"></table></div><p class="note" id="e7-note"></p></div></div>
-        </article>
-
-        <article class="card q-card" id="e8" aria-labelledby="e8-t">
-          <div style="padding:1.15rem 1.15rem .8rem"><span class="kicker">E8 · Construction year</span><h3 id="e8-t">For homes of similar size, do newer homes cost more?</h3></div>
-          <div class="filters" role="group" aria-label="E8 filters">
-            <div class="field"><label for="e8-min">Living area from (sq ft)</label><input id="e8-min" type="number" min="0" step="250" inputmode="numeric"></div>
-            <div class="field"><label for="e8-max">Living area to (sq ft)</label><input id="e8-max" type="number" min="0" step="250" inputmode="numeric"></div>
-            <div class="field"><label for="e8-city">City</label><select id="e8-city"></select></div>
-            <button class="icon-btn reset" type="button" data-reset="e8">↺ Reset E8</button>
-          </div>
-          <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="e8-big"></div><p class="say" id="e8-say"></p></div><div class="chart" id="e8-chart"></div></div>
-            <div><div class="table-wrap"><table id="e8-table"></table></div><p class="note">Groups with fewer than 10 sales are shown faded and are not used for the answer.</p></div></div>
-        </article>
-
-        <article class="card q-card" id="e9" aria-labelledby="e9-t">
-          <div style="padding:1.15rem 1.15rem .8rem"><span class="kicker">E9 · Seasonality</span><h3 id="e9-t">Which month had the most sales?</h3></div>
-          <div class="filters" role="group" aria-label="E9 filters">
-            <div class="field"><label for="e9-city">City</label><select id="e9-city"></select></div>
-            <div class="field"><label for="e9-year">Year</label><select id="e9-year"></select></div>
-            <button class="icon-btn reset" type="button" data-reset="e9">↺ Reset E9</button>
-          </div>
-          <div class="q-body"><div><div class="answer" aria-live="polite"><div class="big" id="e9-big"></div><p class="say" id="e9-say"></p></div><div class="chart" id="e9-chart"></div></div>
-            <div><div class="table-wrap"><table id="e9-table"></table></div><p class="note" id="e9-note"></p></div></div>
-        </article>
-      </div>
-    </section>
-
-    <section class="slide" id="notes" aria-labelledby="notes-title">
-      <div class="slide-head"><div><span class="kicker">Method</span><h2 id="notes-title">Data notes</h2></div></div>
       <div class="notes-grid">
         <div class="card"><h3>Which sales are used</h3><ul id="notes-rule"></ul></div>
         <div class="card"><h3>How figures are defined</h3><ul>
           <li>Median: the middle sale price (average of the two middle values when the count is even), rounded to whole dollars.</li>
-          <li>Sale month, quarter and year come from <code>sale_date</code> (closing date). Sales with no sale date are left out of E5 and E9.</li>
+          <li>Sale month and year come from <code>sale_date</code> (closing date). Sales with no sale date are left out wherever a year or month is needed (Q4, Q9 and the sale-year filter).</li>
           <li>Price per sq ft is computed per sale, then the median is taken.</li>
-          <li>E7 compares homes with the feature against homes without it. Blank (not reported) basement and fireplace values are counted separately, never treated as "no".</li>
-          <li>Map dots use each sale's own coordinates. Town markers sit at the median coordinates of that town's sales.</li>
+          <li>The garage, basement and fireplace filters use <code>has_garage</code>, <code>has_basement</code> and <code>has_fireplace</code>. A blank (not reported) value is Unknown, never No.</li>
+          <li>Map dots use each sale's own coordinates. City markers sit at the median coordinates of that city's sales.</li>
         </ul></div>
         <div class="card"><h3>Caveats</h3><ul>
           <li><code>home_type</code> is unreliable, so no figure depends on it.</li>
@@ -458,13 +396,20 @@
           <li>The data covers sales closed between <span id="notes-dates"></span>, so the first and last years and quarters are partial.</li>
           <li>Values are as reported by one listing source in March 2026, not verified against county records.</li>
         </ul></div>
+        <div class="card"><h3>How the results are checked</h3><ul>
+          <li>Every official answer (Q1–Q10), the Explore KPIs and the comparison are recomputed independently with pandas by the scripts in <code>scripts/</code> and compared with what this site computes.</li>
+          <li>Browser checks confirm that filters, shared links, sorting and the official answers agree with those results.</li>
+          <li>The checks of each development round are recorded in <a href="docs/VALIDATION.md">docs/VALIDATION.md</a>; the design decisions are in <a href="docs/EXPERIMENT_LOG.md">docs/EXPERIMENT_LOG.md</a>.</li>
+        </ul></div>
       </div>
-    </section>
-  </main>
+        </section>
+      </main>
 
-  <footer>
-    <p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. Every number on this page is computed in your browser from <code>data/dashboard_sales.json</code>, a column subset of <code>data/college_town_home_sales.csv</code> made by <code>scripts/build_dashboard_data.py</code>. Map: U.S. Census Bureau state boundaries via us-atlas. Charts: D3.</p>
-  </footer>
+      <footer>
+        <p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. Every number on this site is computed in your browser from <code>data/dashboard_sales.json</code>, a column subset of <code>data/college_town_home_sales.csv</code> made by <code>scripts/build_dashboard_data.py</code>. Maps: U.S. Census Bureau boundaries via us-atlas. Charts: D3.</p>
+      </footer>
+    </div>
+  </div>
 
   <div class="tooltip" id="tooltip" role="tooltip"></div>
 

@@ -1243,6 +1243,53 @@
   - **Agent mistake caught:** on a phone-width screenshot I saw the comparison chart clipping a KPI label. It was fixed with a stacked layout and rechecked. I also removed a check of my own that could never fail.
   - **Not tested:** Safari, Firefox, touch devices and screen readers.
 
+## 2026-12-16: Final design improvements — rounds 4A, 4B and 4C
+
+- **Asked (round prompt, verbatim; two reference images attached: a monochrome analytics dashboard and a minimal editorial landing page with dotted-hand graphics):**
+
+  ```text
+  Implement the final design improvements using the two attached images as visual references.
+  The desired direction is a refined, minimal, monochrome housing analytics application, combining an editorial landing page with a professional dashboard.
+  Complete the following three design rounds sequentially, with a separate commit for each.
+  Round 4A — Information Architecture
+
+  * Organize the website into six views: Overview, Explore, Compare, Analysis, Insights, and Methods.
+  * Introduce sidebar navigation for the dashboard and responsive navigation for mobile.
+  * Remove E1–E9 from the final user-facing website, preserving their development history in Git.
+  * Keep Q1–Q10 clearly numbered and easily accessible.
+  * Improve KPI placement, dashboard layout, and collapsible data tables.
+
+  Commit: `design: round 1 - information architecture`
+  Round 4B — Visual Identity
+
+  * Follow the attached references: monochrome palette, refined sans-serif typography, subtle borders, minimal shadows, and restrained spacing.
+  * Create an editorial landing page with a geographically accurate dotted map graphic.
+  * Restyle charts, maps, controls, and cards consistently.
+  * Maintain clear data distinctions and readable light and dark themes.
+  * Resolve the recorded map contrast issue.
+
+  Commit: `design: round 2 - visual identity`
+  Round 4C — Interaction and Polish
+
+  * Refine responsive layouts, table readability, navigation, accessibility, and interaction details.
+  * Add campus landmark markers only if their actual coordinates can be verified and documented. Otherwise, defer them.
+  * Correct outdated descriptions and inconsistent terminology.
+  * Preserve all official calculations, required features, shared-link restoration, and existing validation results.
+
+  Commit: `design: round 3 - interaction refinement`
+  Prepare the Insights view for the two essays I will provide separately.
+  Reuse the existing implementation. Do not introduce an unnecessary framework or rebuild the analytical engine.
+  Complete all three rounds without intermediate approval. Prioritize assignment requirements over optional decorative features.
+  Run focused regression and browser checks after the improvements, document the three design iterations separately, preserve the commit history, and open one PR for final review. Do not merge yet.
+  Keep your progress reports concise.
+  ```
+
+- **Round 4A (information architecture), produced:** six hash-routed views with a sidebar (a drawer on phones), Q1–Q10 sub-navigation and an index on Overview, E1–E9 removed from the site (kept in Git history), a KPI row above the Explore map, collapsible data tables with live row counts, and Insights placeholders for the two essays.
+- **Round 4A, checked:**
+  - All earlier browser checks still pass (Q1–Q6, Q7–Q10: 1,820, dashboard, Round 2B: 357), apart from the deliberately replaced E1–E9 checks.
+  - The new navigation check passes: 47 checks, 0 failures.
+  - **Agent mistake caught:** an over-broad text replacement while deleting E-only helpers also removed a same-named helper inside the URL parser. I saw it in the diff and restored it before any test ran.
+
 Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
 
 Copy this outline for each entry:
