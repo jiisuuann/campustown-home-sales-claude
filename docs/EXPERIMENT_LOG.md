@@ -307,3 +307,31 @@ The selected state also gets an ink outline, so it stays identifiable now that i
 
 - All earlier browser checks and the navigation check were re-run after the restyle (see the Round 4 entry in `docs/VALIDATION.md`).
 - Light and dark screenshots of every view and of each of Q1–Q10 were reviewed. One follow-up fix came from that review: the comparison KPI cards kept an old inner padding, which inset their new footer band. Small legend fixes (Q2 mean swatch, "no change" slopes) were also made.
+
+## 2026-12-16: Design round 3 (4C) — interaction and polish
+
+Goal: refine navigation, tables, phone layouts and accessibility; settle the campus-landmark item; correct outdated wording. No calculation was changed.
+
+| Area | Decision |
+|---|---|
+| Navigation | A scroll-spy in Analysis marks the question at the top of the screen in the sub-navigation, the sidebar grid and the breadcrumb (for example "Analysis · Q8"), without changing the address. Q links carry the question text as an accessible name and tooltip. On phones the sub-navigation is one scrollable row of Q1–Q10 without group labels. |
+| Skip link | "Skip to content" is the first focusable element. It now moves focus to the current view without changing the address. Before, its `#main` hash re-routed to Overview: a bug in round 1, found by the new keyboard check. |
+| Tables | Zebra rows, row hover, slightly larger cells and a bold caption. On screens 700 px wide or less, the first column stays fixed while a wide table scrolls sideways. Larger sort and Q-link targets on touch screens. |
+| Phone layouts | Full-width Copy link and Reset buttons, a stacked selection header, smaller KPI values and headings, and segmented buttons that never wrap. |
+| Wording | "Dashboard filters" became "Explore filters", "town" became "city" in the interface, "All 18 college towns" became "All 18 cities", and messages that pointed to "the dashboard filter panel" or "the filters above" now name the Explore view. Methods no longer mentions E1–E9 or quarters. README updated: live-site line, views, visual design, how to add the essays, and the landmark decision. |
+| Insights | Two placeholders, `#essay-1` and `#essay-2`, each with a title, a pending paragraph and room for the user's essay. README explains where to paste them. |
+
+### Campus landmark markers: deferred (pending item 2)
+
+Markers were to be added only with verified, documented coordinates. `docs/data_description_sheet.md` names 8 of the 11 landmarks behind `miles_to_campus` (for example Foellinger Auditorium, the Diag, Bascom Hill and Century Tower). For Georgia, Virginia and Penn State it says only "each university's reference point", and it gives no coordinates for any of them. Markers drawn from outside sources could therefore not be shown to match the points the distances were measured from. Inferring the points from the data, for example by trilateration from `miles_to_campus`, would be an estimate, which the project rules forbid. Following the instruction to prioritise required features, the item stays pending: the empty `CAMPUS_LANDMARKS` hook and its comment explain what is needed.
+
+### Pending design items after the final rounds
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Map contrast when zoomed in | Resolved in design round 2 (measured ≥ 3:1 in both themes; automated check added). |
+| 2 | Campus landmark markers | Deferred (see above). |
+
+### Checks
+
+See `docs/VALIDATION.md`, "Round 4": all earlier browser checks still pass, and a new navigation, layout and accessibility check passes 57 of 57.

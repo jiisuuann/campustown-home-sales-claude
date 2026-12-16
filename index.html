@@ -85,8 +85,8 @@
       <div class="card filter-panel" id="dash-filters" role="region" aria-labelledby="fp-title">
         <div class="fp-head">
           <div>
-            <h3 id="fp-title">Dashboard filters</h3>
-            <p class="sub">Apply to the map, the selection KPIs, the city price chart and the price distribution. All ranges are inclusive.</p>
+            <h3 id="fp-title">Explore filters</h3>
+            <p class="sub">Apply to the map, the KPIs, the city chart and the price distribution, and (except campus and city) to Compare. All ranges are inclusive.</p>
           </div>
           <div class="fp-match" aria-live="polite"><span class="fp-match-n" id="fp-match-n">–</span><span class="fp-match-l" id="fp-match-l">matching sales</span></div>
           <div class="fp-actions">
@@ -131,7 +131,7 @@
       <div class="geo-grid">
         <div class="card map-card">
           <div class="map-toolbar" role="group" aria-label="Map view">
-            <span class="map-toolbar-note" id="map-geo-note">Click a town marker to select it; the campus and city menus above stay in sync.</span>
+            <span class="map-toolbar-note" id="map-geo-note">Click a city marker to select it; the campus and city menus stay in sync.</span>
             <button class="icon-btn reset" id="map-reset" type="button">↺ National view</button>
           </div>
           <div class="map-wrap">
@@ -146,7 +146,7 @@
         <div class="side-stack">
           <div class="card">
             <h3>Median sale price by city</h3>
-            <p class="sub"><b>Scope: all 18 cities.</b> Uses the year, bedroom, price and advanced filters but <b>not</b> the campus/city selection, which is only highlighted, so you can compare towns. That is why it can differ from the KPIs above, which cover the selected area only. Click a bar to select that city.</p>
+            <p class="sub"><b>Scope: all 18 cities.</b> Uses the year, bedroom, price and advanced filters but <b>not</b> the campus/city selection, which is only highlighted, so you can compare cities. That is why it can differ from the KPIs above, which cover the selected area only. Click a bar to select that city.</p>
             <div class="chart" id="city-chart"></div>
             <p class="note" id="city-note"></p>
           </div>
@@ -154,7 +154,7 @@
       </div>
       <article class="card q-card" id="distribution" aria-labelledby="dist-t">
         <div class="q-head"><span class="kicker">Price distribution</span><h3 id="dist-t">How prices are spread out</h3>
-          <p class="sub" id="ov-lede">Distribution of sale prices for the sales matching the dashboard filters.</p></div>
+          <p class="sub" id="ov-lede">Distribution of sale prices for the sales matching the filters.</p></div>
         <div class="filters" role="group" aria-label="Distribution options">
           <div class="field"><label for="ov-bin">Bin width</label>
             <select id="ov-bin"><option value="25000">$25,000</option><option value="50000" selected>$50,000</option><option value="100000">$100,000</option></select></div>
@@ -401,7 +401,7 @@
         <div class="card"><h3>Caveats</h3><ul>
           <li><code>home_type</code> is unreliable, so no figure depends on it.</li>
           <li>Rows that share a street address are separate sales and are all kept.</li>
-          <li>The data covers sales closed between <span id="notes-dates"></span>, so the first and last years and quarters are partial.</li>
+          <li>The data covers sales closed between <span id="notes-dates"></span>, so the first and last years are partial.</li>
           <li>Values are as reported by one listing source in March 2026, not verified against county records.</li>
         </ul></div>
         <div class="card"><h3>How the results are checked</h3><ul>

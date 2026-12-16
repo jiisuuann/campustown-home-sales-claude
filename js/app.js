@@ -344,7 +344,7 @@
   function selectionName() {
     if (sel.city != null) return CITIES[sel.city].label;
     if (sel.uni != null) return UNIS[sel.uni].name + " area";
-    return "All 18 college towns";
+    return `All ${CITIES.length} cities`;
   }
   // Geographic selection: the only way campus/city change (map markers, city bars, menus, reset all).
   // A city always carries its own campus area, so no impossible campus/city pair can be active.
@@ -543,7 +543,7 @@
     msg.classList.toggle("error", !!DASH.error);
     const [plo, phi] = F.price;
     msg.textContent = DASH.error ? DASH.error + " Results are paused until this is fixed; your inputs are kept as typed."
-      : (plo < PRICE_MIN || phi > PRICE_MAX) ? `The dashboard uses valid prices only (${fmt$(PRICE_MIN)} to ${fmt$(PRICE_MAX)}), so your price range ${fmtC(plo)} – ${fmtC(phi)} is applied as ${Math.max(plo, PRICE_MIN) <= Math.min(phi, PRICE_MAX) ? fmtC(Math.max(plo, PRICE_MIN)) + " – " + fmtC(Math.min(phi, PRICE_MAX)) : "an empty range"}.` : "";
+      : (plo < PRICE_MIN || phi > PRICE_MAX) ? `The Explore filters use valid prices only (${fmt$(PRICE_MIN)} to ${fmt$(PRICE_MAX)}), so your price range ${fmtC(plo)} – ${fmtC(phi)} is applied as ${Math.max(plo, PRICE_MIN) <= Math.min(phi, PRICE_MAX) ? fmtC(Math.max(plo, PRICE_MIN)) + " – " + fmtC(Math.min(phi, PRICE_MAX)) : "an empty range"}.` : "";
     ["price", "area", "miles", "built"].forEach(k => { const bad = !!rangeError(k); $("f-" + k + "-s").classList.toggle("bad", bad); $("f-" + k).classList.toggle("is-error", bad); });
     const ngParts = activeSummary(), test = nonGeoTest();
     DASH.ngActive = ngParts.length > 0; DASH.ngSummary = ngParts.join(", ");
@@ -570,7 +570,7 @@
     drawGeo();
     setDots(F.uni == null && F.city == null ? [] : rows);
     $("map-status").textContent = DASH.error ? "Results paused: fix the filter inputs" :
-      F.uni == null && F.city == null ? `National view · marker size = matching sales · hollow = none match · drag to pan, Ctrl + scroll to zoom`
+      F.uni == null && F.city == null ? `National view · marker size = matching sales · hollow = none match · drag to pan, Ctrl/⌘ + scroll to zoom`
       : rows.length ? `${selectionName()} · ${fmtN(rows.length)} matching sale${rows.length === 1 ? "" : "s"}, one dot each` : `${selectionName()} · no matching sales with these filters`;
     renderSelectionPanel(); renderCityChart(); renderOverview();
     window.dashboardResults = { filters: filtersToObject(), error: DASH.error, n: DASH.kpi.n, median_price: DASH.kpi.medPrice, median_ppsf: DASH.kpi.medPpsf,
@@ -643,7 +643,7 @@
     const url = shareURL(), msg = $("fp-copy-msg"), box = $("fp-copy-box");
     try {
       await navigator.clipboard.writeText(url);
-      box.hidden = true; msg.textContent = "Link copied"; $("fp-url-msg").textContent = "Link copied: it opens the dashboard with these filters."; $("fp-url-msg").classList.remove("error");
+      box.hidden = true; msg.textContent = "Link copied"; $("fp-url-msg").textContent = "Link copied: it opens this view with these filters."; $("fp-url-msg").classList.remove("error");
     } catch (e) { // clipboard unavailable or blocked: show the link to copy by hand
       box.hidden = false; $("fp-copy-url").value = url; $("fp-copy-url").select(); msg.textContent = "Copy the link from the box";
     }
@@ -677,12 +677,12 @@
     const name = id => CMP.mode === "city" ? CITIES[id].label : UNIS[id].name;
     const pick = id => DASH.ngRows.filter(r => CMP.mode === "city" ? r.city === id : r.uni === id);
     const scope = DASH.ngActive ? `Filters applied to both sides: ${DASH.ngSummary}.` : "No non-geographic filters are active: both sides use all their valid-price sales.";
-    $("cmp-scope").textContent = scope + " Change them in the dashboard filter panel.";
+    $("cmp-scope").textContent = scope + " Change them in the Explore filters.";
     const msg = $("cmp-msg");
     msg.classList.toggle("error", !!DASH.error);
-    msg.textContent = DASH.error ? "The dashboard filter inputs are invalid, so the comparison is paused. Fix them in the filter panel." : CMP.a === CMP.b ? "Place A and place B are the same; pick two different places to compare." : "";
+    msg.textContent = DASH.error ? "The Explore filter inputs are invalid, so the comparison is paused. Fix them in the Explore view." : CMP.a === CMP.b ? "Place A and place B are the same; pick two different places to compare." : "";
     if (DASH.error) {
-      $("cmp-cards").innerHTML = ""; emptyState("cmp-chart", "Paused until the dashboard filter inputs are valid."); $("cmp-table").innerHTML = ""; $("cmp-legend").innerHTML = ""; $("cmp-note").textContent = "";
+      $("cmp-cards").innerHTML = ""; emptyState("cmp-chart", "Paused until the Explore filter inputs are valid."); $("cmp-table").innerHTML = ""; $("cmp-legend").innerHTML = ""; $("cmp-note").textContent = "";
       window.compareResults = { mode: CMP.mode, error: DASH.error };
       return;
     }
@@ -703,7 +703,7 @@
     table("cmp-table", `Four KPIs, ${sides[0].name} (A) vs ${sides[1].name} (B)`, [{ h: "KPI" }, { h: "A", r: 1 }, { h: "B", r: 1 }, { h: "B − A", r: 1 }],
       KP.map((m, i) => { const a = sides[0].k[m.key], b = sides[1].k[m.key];
         return { cells: [{ h: m.label, v: i }, m.fmt(a), m.fmt(b), a == null || b == null ? "Unavailable" : m.diff(a, b) + (m.key === "medMiles" ? "" : pct(a, b))] }; }));
-    $("cmp-note").textContent = "Each KPI uses the same definitions as the dashboard: the median price per sq ft is the median of each sale's price ÷ living area (living area above 0), and distance is the recorded miles_to_campus. A side with no matching sales shows 0 and Unavailable, never $0. Each bar pair has its own scale.";
+    $("cmp-note").textContent = "Each KPI uses the same definitions as the Explore view: the median price per sq ft is the median of each sale's price ÷ living area (living area above 0), and distance is the recorded miles_to_campus. A side with no matching sales shows 0 and Unavailable, never $0. Each bar pair has its own scale.";
     window.compareResults = { mode: CMP.mode, a: sides[0].name, b: sides[1].name,
       sides: sides.map(sd => ({ name: sd.name, n: sd.k.n, median_price: sd.k.medPrice, median_ppsf: sd.k.medPpsf, n_ppsf: sd.k.nPpsf, median_miles: sd.k.medMiles, n_miles: sd.k.nMiles })) };
   }
@@ -738,10 +738,10 @@
     if (!DASH.rows) return;
     const rows = DASH.rows, prices = rows.map(r => r.price).sort((a, b) => a - b);
     const binW = +$("ov-bin").value, cap = +$("ov-cap").value, n = prices.length;
-    $("ov-lede").textContent = `Distribution of sale prices for ${selectionName()}` + (DASH.ngActive ? `, filtered by ${DASH.ngSummary}` : "") + " (set by the dashboard filters above).";
+    $("ov-lede").textContent = `Distribution of sale prices for ${selectionName()}` + (DASH.ngActive ? `, filtered by ${DASH.ngSummary}` : "") + " (set by the filters above).";
     DASH.histTotal = null;
-    if (DASH.error) { answer("ov", `<span class="muted">Results paused</span>`, "Fix the dashboard filter inputs to see the distribution."); emptyState("ov-chart", "Paused until the filter inputs are valid."); $("ov-table").innerHTML = ""; return; }
-    if (!n) { answer("ov", "No matching sales", `No sales in ${esc(selectionName())} match the dashboard filters. Widen a filter or press Reset all filters.`); emptyState("ov-chart", "No matching sales to show."); $("ov-table").innerHTML = ""; DASH.histTotal = 0; return; }
+    if (DASH.error) { answer("ov", `<span class="muted">Results paused</span>`, "Fix the filter inputs to see the distribution."); emptyState("ov-chart", "Paused until the filter inputs are valid."); $("ov-table").innerHTML = ""; return; }
+    if (!n) { answer("ov", "No matching sales", `No sales in ${esc(selectionName())} match the filters. Widen a filter or press Reset all filters.`); emptyState("ov-chart", "No matching sales to show."); $("ov-table").innerHTML = ""; DASH.histTotal = 0; return; }
     const bins = [];
     for (let x0 = 0; x0 < cap; x0 += binW) bins.push({ x0, x1: x0 + binW, n: 0 });
     const over = { x0: cap, x1: cap + binW, n: 0, over: true };
@@ -1462,8 +1462,11 @@
 
   // Local map for Q10: state and county outlines (stored in vendor/, U.S. Census Bureau data via us-atlas),
   // muted dots for the campus area's other valid-price sales, accent dots for qualifying sales.
-  // Campus landmark markers are deliberately not drawn yet. To add them later, put verified coordinates here,
-  // e.g. { "University of Georgia": [{ name, lon, lat, source }] }; never estimated placeholders.
+  // Campus landmark markers: assessed in design round 3 and deferred. The data description names 8 of the 11
+  // landmarks behind miles_to_campus (Georgia, Virginia and Penn State only as "the university's reference point")
+  // and gives no coordinates, so markers could not be shown to match the points the distances use. To add them
+  // later, put verified, documented coordinates here, e.g. { "University of Georgia": [{ name, lon, lat, source }] };
+  // never estimated placeholders.
   const CAMPUS_LANDMARKS = {};
   const LM_W = 640, LM_H = 440;
   let LM = null, COUNTIES = null, countiesState = "idle";
@@ -1592,6 +1595,8 @@
   }
   function initViews() {
     window.addEventListener("hashchange", () => showView(false));
+    // The skip link moves focus to the content of the current view without changing the address (which would re-route).
+    document.querySelector(".skip-link").addEventListener("click", e => { e.preventDefault(); $("main").focus(); });
     $("nav-toggle").addEventListener("click", () => setNav(!document.body.classList.contains("nav-open")));
     $("sb-backdrop").addEventListener("click", () => setNav(false));
     document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("nav-open")) { setNav(false); $("nav-toggle").focus(); } });
@@ -1601,7 +1606,25 @@
       const sync = () => { const n = t.tBodies[0] ? t.tBodies[0].rows.length : 0; meta.textContent = n ? `${fmtN(n)} row${n === 1 ? "" : "s"}` : "no rows"; };
       new MutationObserver(sync).observe(t, { childList: true, subtree: true }); sync();
     });
+    // Question links carry the question text for screen readers and tooltips.
+    document.querySelectorAll(".sb-q a, .q-subnav a").forEach(a => { const q = a.getAttribute("href").slice(1), t = $(q + "-t"); if (t) { a.setAttribute("aria-label", `${q.toUpperCase()}: ${t.textContent}`); a.title = t.textContent; } });
+    // Scroll-spy in Analysis: the question at the top of the screen is marked current in the sub-navigation, sidebar and breadcrumb
+    // (the address is not changed, so scrolling never re-routes).
+    let spy = 0;
+    window.addEventListener("scroll", () => {
+      if (VIEW.current !== "analysis" || spy) return;
+      spy = requestAnimationFrame(() => {
+        spy = 0;
+        const cards = [...document.querySelectorAll(".q-card.official")];
+        const passed = cards.filter(c => c.getBoundingClientRect().top <= 140); // the last question whose top passed the sticky bars
+        markQuestion((passed.length ? passed[passed.length - 1] : cards[0]).id);
+      });
+    }, { passive: true });
     showView(true);
+  }
+  function markQuestion(q) {
+    document.querySelectorAll(".sb-q a, .q-subnav a").forEach(a => { if (a.getAttribute("href") === "#" + q) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+    $("crumb-view").textContent = "Analysis · " + q.toUpperCase();
   }
   // Overview (landing): dataset facts and an index of the official questions, all read from the data and the page.
   function renderLanding() {
@@ -1659,7 +1682,7 @@
       `Price per sq ft and living-area filters skip ${fmtN(noArea)} sales with a blank or 0 sq ft living area.`,
       `${fmtN(noDate)} sale${noDate === 1 ? " has" : "s have"} no sale date and ${noDate === 1 ? "is" : "are"} left out of the time questions.`,
       `<b>Official Q1–Q3:</b> always the full dataset, every city, no minimum number of sales; ties share a rank and are all reported. Q2 and the "all rows" side of Q3 use every sale with no price restriction.`,
-      `<b>Dashboard filters</b> (top of the page) drive only the map, the selection KPIs, the city price chart and the price distribution. They combine with AND. A range left at its full extent is off and keeps sales with no value for that field; a narrowed range keeps only sales with a usable value inside it (living area above 0). Feature filters use has_garage, has_basement and has_fireplace: blank = Unknown, never No.`,
+      `<b>Explore filters</b> drive only the Explore view (map, KPIs, city chart and price distribution) and, apart from campus and city, the Compare view. They combine with AND. A range left at its full extent is off and keeps sales with no value for that field; a narrowed range keeps only sales with a usable value inside it (living area above 0). Feature filters use has_garage, has_basement and has_fireplace: blank = Unknown, never No.`,
       `<b>Official Q7–Q10:</b> answer your own inputs (each has its own reset and never changes Q1–Q6). Thresholds are inclusive, no minimum number of sales is applied, ties are all reported, and Q9 counts every sale with a sale date at any price.`,
     ].map(s => `<li>${s}</li>`).join("");
     $("notes-dates").textContent = `${longDate(RANGE.min)} and ${longDate(RANGE.max)}`;

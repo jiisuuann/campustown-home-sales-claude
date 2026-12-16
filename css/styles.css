@@ -650,3 +650,41 @@ tr.hl td + td { box-shadow: none; }
 .cmp-b .kpi { border-left: 3px solid var(--series-2); }
 .cmp-head i { background: var(--series-1); }
 .cmp-b .cmp-head i { background: var(--series-2); }
+
+/* ===== Design round 3: interaction and polish ===== */
+/* Tables: quieter rules, zebra rows, hover, sticky first column when a table scrolls sideways */
+th, td { padding: .5rem .75rem; }
+tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+tbody tr:hover td { background: var(--surface-2); }
+tbody td:first-child { color: var(--text); }
+td.r { font-variant-numeric: tabular-nums; }
+.table-wrap { max-height: 28rem; background: var(--surface); }
+caption { font-weight: 600; color: var(--text); padding: .6rem .75rem .4rem; }
+@media (max-width: 700px) {
+  .table-wrap th:first-child, .table-wrap td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--border); }
+  .table-wrap thead th:first-child { z-index: 2; background: var(--surface-2); }
+  tbody tr:nth-child(even) td:first-child { background: var(--surface-2); }
+}
+details.data-table > summary:focus-visible { outline-offset: -2px; }
+/* Navigation polish */
+.sb-nav a, .sb-q a, .q-subnav a, .view-card, .btn, .icon-btn { transition: background-color .12s, border-color .12s, color .12s; }
+.q-subnav { scrollbar-width: none; }
+@media (max-width: 600px) {
+  .q-subnav { flex-wrap: nowrap; overflow-x: auto; }
+  .qs-group { flex: none; }
+  .fp-head { gap: .5rem .8rem; }
+  .fp-actions { width: 100%; }
+  .fp-actions .icon-btn { flex: 1 1 0; justify-content: center; }
+  .sel-head { flex-direction: column; gap: .15rem; }
+  .hero h1 { font-size: 1.9rem; }
+  .view-head h2 { font-size: 1.45rem; }
+  .cmp-side .kpi .value { font-size: 1.1rem; }
+  .kpi .label { padding: .7rem .8rem 0; } .kpi .value { padding: .2rem .8rem .65rem; } .kpi .foot { padding: .4rem .8rem; }
+}
+/* Touch targets */
+@media (pointer: coarse) {
+  .sb-q a, .q-subnav a { padding-top: .45rem; padding-bottom: .45rem; }
+  .th-sort { padding: .3rem .2rem; }
+}
+.seg button { white-space: nowrap; }
+@media (max-width: 600px) { .qs-l { display: none; } .q-subnav { justify-content: space-between; } }

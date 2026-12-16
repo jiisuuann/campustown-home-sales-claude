@@ -1301,6 +1301,13 @@
   - Screenshots of every view and Q card were reviewed in both themes.
   - **Mistake caught in review:** the comparison KPI cards kept an old padding that inset their new footer band. It was spotted in the screenshot and fixed.
 
+- **Round 4C (interaction and polish), produced:** an Analysis scroll-spy, accessible Q-link names, a skip link that keeps the view, more readable tables (zebra rows, sticky first column on phones), phone layout fixes, consistent wording ("Explore filters", "city", "campus area"), and README updates, including where to paste the two essays.
+- **Round 4C, campus landmarks:** deferred and documented. The data description names only 8 of the 11 landmarks and gives no coordinates, and estimating them is not allowed.
+- **Round 4C, checked:**
+  - All checks pass on the final code: 234, 231, 1,820, 1,211 and 357 earlier checks, plus 57 new navigation and accessibility checks.
+  - **Agent mistake caught:** the round 1 skip link used `#main`, which the new hash router treated as an unknown view and sent to Overview. The new keyboard check exposed it, and it now only moves focus.
+- **Status:** one PR for final review, not merged.
+
 Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
 
 Copy this outline for each entry:
