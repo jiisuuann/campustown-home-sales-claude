@@ -1,4 +1,4 @@
-/* College-town home sales dashboard (Part 2).
+/* College-Town Home Sales: six-view static site (Overview, Explore, Compare, Analysis Q1–Q10, Insights, Methods).
    Every figure is computed here, in the browser, from data/dashboard_sales.json. */
 (() => {
   "use strict";
