@@ -370,3 +370,7 @@ See `docs/VALIDATION.md`, "Round 4": all earlier browser checks still pass, and 
 ### Checks
 
 See `docs/VALIDATION.md`, "Insights essays".
+
+### Revision after review
+
+The user approved both essays and changed one sentence of Essay 2: "Based on this history, the proposed approach is a hybrid one." became "Based on this experience, I prefer a hybrid approach." The stated preference is the user's own wording, so it replaces the agent's neutral "proposal" phrasing above. Essay 2 is now 283 words.

@@ -1345,6 +1345,22 @@
   - **Mistake caught:** the first layout put the table in a narrow side column, which cut off the rank columns; the screenshot showed it, and the figure moved below the text. Also, one regression run wrote its output files into the repository because of a wrong folder argument; `git status` showed them and they were deleted before committing.
 - **Status:** PR opened for review; not merged until the essays are approved.
 
+## 2026-12-16: Insights essays approved, one revision
+
+- **Asked (verbatim):**
+
+  ```text
+  Both essays are approved, with one minor revision.
+
+  In P2, replace “Based on this history, the proposed approach is a hybrid one.” with “Based on this experience, I prefer a hybrid approach.”
+
+  Keep the remaining content and visualizations unchanged. Commit the revision, merge PR #8 using a merge commit, preserve the session branch, and confirm successful GitHub Pages deployment.
+  ```
+
+- **Produced:** the one sentence in Essay 2 was replaced as written; nothing else changed. Essay 2 is now 283 words. This first-person preference is the user's own wording.
+- **Checked:** the Insights check passes again (375 checks, 0 failures; word counts 267 and 283).
+- **Status:** PR #8 merged with a merge commit; session branch kept.
+
 Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
 
 Copy this outline for each entry:

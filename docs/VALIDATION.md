@@ -581,3 +581,5 @@ The two old "E1–E9 charts render" checks were replaced with "E1–E9 are absen
 **Reviewed by eye:** screenshots of the Insights view at 1,440 px and 390 px in both themes. On phones the comparison table scrolls sideways inside its card, like the other data tables, with the first column fixed.
 
 **Not tested:** Safari, Firefox, real touch devices and screen readers; the live site (the PR is not merged).
+
+**Re-run after the approved wording change in Essay 2:** the same Insights check passes, 375 of 375 (word counts 267 and 283).
